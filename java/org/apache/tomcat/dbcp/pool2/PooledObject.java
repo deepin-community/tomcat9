@@ -6,7 +6,7 @@
  * (the "License"); you may not use this file except in compliance with
  * the License.  You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -28,11 +28,44 @@ import java.util.Deque;
  * Implementations of this class are required to be thread-safe.
  * </p>
  *
- * @param <T> the type of object in the pool
- *
+ * @param <T> the type of object in the pool.
  * @since 2.0
  */
 public interface PooledObject<T> extends Comparable<PooledObject<T>> {
+
+    /**
+     * Gets the wrapped object or null.
+     *
+     * @param <T> the type of object in the pool.
+     * @param pooledObject the PooledObject to unwrap, may be null.
+     * @return the wrapped object or null.
+     * @since 2.13.0
+     */
+    static <T> T getObject(final PooledObject<T> pooledObject) {
+        return pooledObject != null ? pooledObject.getObject() : null;
+    }
+
+    /**
+     * Tests whether the given PooledObject is null <em>or</em> wraps a null.
+     *
+     * @param pooledObject the PooledObject to test, may be null.
+     * @return whether the given PooledObject is null <em>or</em> wraps a null.
+     * @since 2.12.0
+     */
+    static boolean isNull(final PooledObject<?> pooledObject) {
+        return getObject(pooledObject) == null;
+    }
+
+    /**
+     * Tests whether the given PooledObject isn't null <em>and</em> doesn't wraps a null.
+     *
+     * @param pooledObject the PooledObject to test, may be null.
+     * @return whether the given PooledObject isn't null <em>and</em> doesn't wraps a null.
+     * @since 2.13.0
+     */
+    static boolean nonNull(final PooledObject<?> pooledObject) {
+        return getObject(pooledObject) != null;
+    }
 
     /**
      * Allocates the object.
@@ -44,7 +77,7 @@ public interface PooledObject<T> extends Comparable<PooledObject<T>> {
     /**
      * Orders instances based on idle time - i.e. the length of time since the
      * instance was returned to the pool. Used by the GKOP idle object evictor.
-     *<p>
+     * <p>
      * Note: This class has a natural ordering that is inconsistent with
      *       equals if distinct objects have the same identity hash code.
      * </p>
@@ -68,7 +101,6 @@ public interface PooledObject<T> extends Comparable<PooledObject<T>> {
      *
      * @param idleQueue The queue of idle objects to which the object should be
      *                  returned.
-     *
      * @return  Currently not used.
      */
     boolean endEvictionTest(Deque<PooledObject<T>> idleQueue);
@@ -140,7 +172,7 @@ public interface PooledObject<T> extends Comparable<PooledObject<T>> {
 
     /**
      * Gets the time (using the same basis as
-     * {@link System#currentTimeMillis()}) that this object was created.
+     * {@link java.time.Clock#instant()}) that this object was created.
      *
      * @return The creation time for the wrapped object.
      * @deprecated Use {@link #getCreateInstant()} which offers the best precision.
@@ -149,7 +181,7 @@ public interface PooledObject<T> extends Comparable<PooledObject<T>> {
     long getCreateTime();
 
     /**
-     * Computes the duration since this object was created (using {@link Instant#now()}).
+     * Gets the duration since this object was created (using {@link Instant#now()}).
      *
      * @return The duration since this object was created.
      * @since 2.12.0
@@ -268,6 +300,7 @@ public interface PooledObject<T> extends Comparable<PooledObject<T>> {
 
     /**
      * Gets the state of this object.
+     *
      * @return state
      */
     PooledObjectState getState();

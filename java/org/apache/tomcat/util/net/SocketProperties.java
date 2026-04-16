@@ -26,96 +26,84 @@ import java.nio.channels.AsynchronousSocketChannel;
 
 import javax.management.ObjectName;
 
+import org.apache.juli.logging.Log;
+import org.apache.juli.logging.LogFactory;
+import org.apache.tomcat.util.res.StringManager;
+
 /**
- * Properties that can be set in the &lt;Connector&gt; element
- * in server.xml. All properties are prefixed with &quot;socket.&quot;
- * and are currently only working for the Nio connector
+ * Properties that can be set in the &lt;Connector&gt; element in server.xml. All properties are prefixed with
+ * &quot;socket.&quot; and are currently only working for the Nio connector
  */
 public class SocketProperties {
 
+    private static final Log log = LogFactory.getLog(SocketProperties.class);
+    private static final StringManager sm = StringManager.getManager(SocketProperties.class);
+
     /**
-     * Enable/disable socket processor cache, this bounded cache stores
-     * SocketProcessor objects to reduce GC
-     * Default is 500
-     * -1 is unlimited
+     * Enable/disable socket processor cache, this bounded cache stores SocketProcessor objects to reduce GC.
+     * <p>
+     * Default is 500<br>
+     * -1 is unlimited<br>
      * 0 is disabled
-     * TODO: The default will be changed to 0 in Tomcat 10
      */
     protected int processorCache = 500;
 
     /**
-     * Enable/disable poller event cache, this bounded cache stores
-     * PollerEvent objects to reduce GC for the poller
-     * Default is 500
-     * -1 is unlimited
-     * 0 is disabled
+     * Enable/disable poller event cache, this bounded cache stores PollerEvent objects to reduce GC for the poller
+     * <p>
+     * Default is 500 -1 is unlimited<br>
+     * 0 is disabled<br>
      * &gt;0 the max number of objects to keep in cache.
-     * TODO: The default will be changed to 0 in Tomcat 10
      */
     protected int eventCache = 500;
 
     /**
-     * Enable/disable direct buffers for the network buffers
-     * Default value is disabled
+     * Enable/disable direct buffers for the network buffers. Default value is disabled.
      */
     protected boolean directBuffer = false;
 
     /**
-     * Enable/disable direct buffers for the network buffers for SSL
-     * Default value is disabled
+     * Enable/disable direct buffers for the network buffers for SSL. Default value is disabled.
      */
     protected boolean directSslBuffer = false;
 
     /**
-     * Socket receive buffer size in bytes (SO_RCVBUF).
-     * JVM default used if not set.
+     * Socket receive buffer size in bytes (SO_RCVBUF). JVM default used if not set.
      */
     protected Integer rxBufSize = null;
 
     /**
-     * Socket send buffer size in bytes (SO_SNDBUF).
-     * JVM default used if not set.
+     * Socket send buffer size in bytes (SO_SNDBUF). JVM default used if not set.
      */
     protected Integer txBufSize = null;
 
     /**
-     * The application read buffer size in bytes.
-     * Default value is rxBufSize
+     * The application read buffer size in bytes. Default value is rxBufSize.
      */
     protected int appReadBufSize = 8192;
 
     /**
-     * The application write buffer size in bytes
-     * Default value is txBufSize
+     * The application write buffer size in bytes. Default value is txBufSize.
      */
     protected int appWriteBufSize = 8192;
 
     /**
-     * NioChannel pool size for the endpoint,
-     * this value is how many channels
-     * -1 means unlimited cached, 0 means no cache
-     * Default value is 500
-     * TODO: The default should be changed in Tomcat 10, actually it should be
-     *   bufferPoolSize / (appReadBufSize + appWriteBufSize), assuming the SSL
-     *   buffers are ignored (that would be logical), and the value would be 6400.
-     *   So the default value will be changed to a new default value like -2 to
-     *   set a dynamic value based on bufferPoolSize in that case.
+     * NioChannel pool size for the endpoint, this value is how many channels.
+     * <p>
+     * Default value is 500<br>
+     * 0 means no cache<br>
+     * -1 means unlimited cached
      */
     protected int bufferPool = 500;
 
     /**
-     * Buffer pool size in bytes to be cached
-     * -1 means unlimited, 0 means no cache
-     * Default value is 100MB (1024*1024*100 bytes)
-     * TODO: The default value to be used could rather be based on the
-     *   JVM max heap, otherwise it could be a problem in some
-     *   environments. Big servers also need to use a much higher default,
-     *   while small cloud based ones should use 0 instead.
-     *   Possible default value strategy:
-     *     heap inf 1GB: 0
-     *     heap sup 1GB: heap / 32
+     * Buffer pool size in bytes to be cached.
+     * <p>
+     * Default value is 100MB (1024*1024*100 bytes)<br>
+     * -1 means unlimited<br>
+     * 0 means no cache
      */
-    protected int bufferPoolSize = 1024*1024*100;
+    protected int bufferPoolSize = 1024 * 1024 * 100;
 
     /**
      * TCP_NO_DELAY option. JVM default used if not set.
@@ -138,14 +126,14 @@ public class SocketProperties {
     protected Boolean soReuseAddress = null;
 
     /**
-     * SO_LINGER option, paired with the <code>soLingerTime</code> value.
-     * JVM defaults used unless both attributes are set.
+     * SO_LINGER option, paired with the <code>soLingerTime</code> value. JVM defaults used unless both attributes are
+     * set.
      */
     protected Boolean soLingerOn = null;
 
     /**
-     * SO_LINGER option, paired with the <code>soLingerOn</code> value.
-     * JVM defaults used unless both attributes are set.
+     * SO_LINGER option, paired with the <code>soLingerOn</code> value. JVM defaults used unless both attributes are
+     * set.
      */
     protected Integer soLingerTime = null;
 
@@ -156,31 +144,27 @@ public class SocketProperties {
 
     /**
      * Performance preferences according to
-     * http://docs.oracle.com/javase/1.5.0/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int)
-     * All three performance attributes must be set or the JVM defaults will be
-     * used.
+     * https://docs.oracle.com/javase/8/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int) All
+     * three performance attributes must be set or the JVM defaults will be used.
      */
     protected Integer performanceConnectionTime = null;
 
     /**
      * Performance preferences according to
-     * http://docs.oracle.com/javase/1.5.0/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int)
-     * All three performance attributes must be set or the JVM defaults will be
-     * used.
+     * https://docs.oracle.com/javase/8/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int) All
+     * three performance attributes must be set or the JVM defaults will be used.
      */
     protected Integer performanceLatency = null;
 
     /**
      * Performance preferences according to
-     * http://docs.oracle.com/javase/1.5.0/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int)
-     * All three performance attributes must be set or the JVM defaults will be
-     * used.
+     * https://docs.oracle.com/javase/8/docs/api/java/net/Socket.html#setPerformancePreferences(int,%20int,%20int) All
+     * three performance attributes must be set or the JVM defaults will be used.
      */
     protected Integer performanceBandwidth = null;
 
     /**
-     * The minimum frequency of the timeout interval to avoid excess load from
-     * the poller during high traffic
+     * The minimum frequency of the timeout interval to avoid excess load from the poller during high traffic
      */
     protected long timeoutInterval = 1000;
 
@@ -192,32 +176,28 @@ public class SocketProperties {
     private ObjectName oname = null;
 
 
-    public void setProperties(Socket socket) throws SocketException{
+    public void setProperties(Socket socket) throws SocketException {
         if (rxBufSize != null) {
             socket.setReceiveBufferSize(rxBufSize.intValue());
         }
         if (txBufSize != null) {
             socket.setSendBufferSize(txBufSize.intValue());
         }
-        if (ooBInline !=null) {
+        if (ooBInline != null) {
             socket.setOOBInline(ooBInline.booleanValue());
         }
         if (soKeepAlive != null) {
             socket.setKeepAlive(soKeepAlive.booleanValue());
         }
-        if (performanceConnectionTime != null && performanceLatency != null &&
-                performanceBandwidth != null) {
-            socket.setPerformancePreferences(
-                    performanceConnectionTime.intValue(),
-                    performanceLatency.intValue(),
+        if (performanceConnectionTime != null && performanceLatency != null && performanceBandwidth != null) {
+            socket.setPerformancePreferences(performanceConnectionTime.intValue(), performanceLatency.intValue(),
                     performanceBandwidth.intValue());
         }
         if (soReuseAddress != null) {
             socket.setReuseAddress(soReuseAddress.booleanValue());
         }
         if (soLingerOn != null && soLingerTime != null) {
-            socket.setSoLinger(soLingerOn.booleanValue(),
-                    soLingerTime.intValue());
+            socket.setSoLinger(soLingerOn.booleanValue(), soLingerTime.intValue());
         }
         if (soTimeout != null && soTimeout.intValue() >= 0) {
             socket.setSoTimeout(soTimeout.intValue());
@@ -231,15 +211,12 @@ public class SocketProperties {
         }
     }
 
-    public void setProperties(ServerSocket socket) throws SocketException{
+    public void setProperties(ServerSocket socket) throws SocketException {
         if (rxBufSize != null) {
             socket.setReceiveBufferSize(rxBufSize.intValue());
         }
-        if (performanceConnectionTime != null && performanceLatency != null &&
-                performanceBandwidth != null) {
-            socket.setPerformancePreferences(
-                    performanceConnectionTime.intValue(),
-                    performanceLatency.intValue(),
+        if (performanceConnectionTime != null && performanceLatency != null && performanceBandwidth != null) {
+            socket.setPerformancePreferences(performanceConnectionTime.intValue(), performanceLatency.intValue(),
                     performanceBandwidth.intValue());
         }
         if (soReuseAddress != null) {
@@ -369,8 +346,7 @@ public class SocketProperties {
     }
 
     public void setPerformanceConnectionTime(int performanceConnectionTime) {
-        this.performanceConnectionTime =
-            Integer.valueOf(performanceConnectionTime);
+        this.performanceConnectionTime = Integer.valueOf(performanceConnectionTime);
     }
 
     public void setTxBufSize(int txBufSize) {
@@ -462,7 +438,11 @@ public class SocketProperties {
     }
 
     public void setUnlockTimeout(int unlockTimeout) {
-        this.unlockTimeout = unlockTimeout;
+        if (unlockTimeout > 0) {
+            this.unlockTimeout = unlockTimeout;
+        } else {
+            log.warn(sm.getString("socketProperties.negativeUnlockTimeout"));
+        }
     }
 
     void setObjectName(ObjectName oname) {

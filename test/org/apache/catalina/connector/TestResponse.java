@@ -40,6 +40,7 @@ import org.apache.tomcat.unittest.TesterContext;
 import org.apache.tomcat.unittest.TesterRequest;
 import org.apache.tomcat.util.buf.ByteChunk;
 import org.apache.tomcat.util.collections.CaseInsensitiveKeyMap;
+import org.apache.tomcat.util.descriptor.web.ErrorPage;
 
 /**
  * Test case for {@link Request}.
@@ -52,7 +53,7 @@ public class TestResponse extends TomcatBaseTest {
         Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        Context ctx = tomcat.addContext("", null);
+        Context ctx = getProgrammaticRootContext();
 
         Tomcat.addServlet(ctx, "servlet", new Bug49598Servlet());
         ctx.addServletMappingDecoded("/", "servlet");
@@ -67,8 +68,7 @@ public class TestResponse extends TomcatBaseTest {
             if (header.getKey() == null) {
                 // Expected if this is the response line
                 List<String> values = header.getValue();
-                if (values.size() == 1 &&
-                        values.get(0).startsWith("HTTP/1.1")) {
+                if (values.size() == 1 && values.get(0).startsWith("HTTP/1.1")) {
                     continue;
                 }
                 Assert.fail("Null header name detected for value " + values);
@@ -79,7 +79,7 @@ public class TestResponse extends TomcatBaseTest {
         int count = 0;
         for (String headerName : headers.keySet()) {
             if ("Set-Cookie".equals(headerName)) {
-                count ++;
+                count++;
             }
         }
         Assert.assertEquals(1, count);
@@ -89,8 +89,7 @@ public class TestResponse extends TomcatBaseTest {
         private static final long serialVersionUID = 1L;
 
         @Override
-        protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-                throws ServletException, IOException {
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             HttpSession session = req.getSession(true);
             session.invalidate();
             req.getSession(true);
@@ -108,7 +107,7 @@ public class TestResponse extends TomcatBaseTest {
         Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        Context ctx = tomcat.addContext("", null);
+        Context ctx = getProgrammaticRootContext();
 
         Tomcat.addServlet(ctx, "servlet", new CharsetServlet());
         ctx.addServletMappingDecoded("/", "servlet");
@@ -124,8 +123,7 @@ public class TestResponse extends TomcatBaseTest {
         private static final long serialVersionUID = 1L;
 
         @Override
-        protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-                throws ServletException, IOException {
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             PrintWriter pw = resp.getWriter();
             resp.setHeader("Content-Type", "text/plain;charset=UTF-8");
 
@@ -147,7 +145,7 @@ public class TestResponse extends TomcatBaseTest {
         Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        Context ctx = tomcat.addContext("", null);
+        Context ctx = getProgrammaticRootContext();
 
         Tomcat.addServlet(ctx, "servlet", new Bug52811Servlet());
         ctx.addServletMappingDecoded("/", "servlet");
@@ -168,8 +166,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("./bar.html");
 
-        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html",
-                result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html", result);
     }
 
 
@@ -209,7 +206,7 @@ public class TestResponse extends TomcatBaseTest {
     }
 
 
-    @Test(expected=IllegalArgumentException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testBug53062e() throws Exception {
         Request req = new TesterRequest();
         Response resp = new Response();
@@ -227,8 +224,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("bar.html");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/bar.html", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html", result);
     }
 
 
@@ -240,8 +236,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("bar.html?x=/../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/bar.html?x=/../", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html?x=/../", result);
     }
 
 
@@ -253,9 +248,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("bar.html?x=/../../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/bar.html?x=/../../",
-                result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html?x=/../../", result);
     }
 
 
@@ -267,8 +260,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("./.?x=/../../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/?x=/../../", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/?x=/../../", result);
     }
 
 
@@ -292,9 +284,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("./..?x=/../..");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/?x=/../..",
-                result);
+        Assert.assertEquals("http://localhost:8080/level1/?x=/../..", result);
     }
 
 
@@ -306,8 +296,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("bar.html#/../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/bar.html#/../", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html#/../", result);
     }
 
 
@@ -319,8 +308,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("bar.html#/../../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/bar.html#/../../", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/bar.html#/../../", result);
     }
 
 
@@ -332,8 +320,7 @@ public class TestResponse extends TomcatBaseTest {
 
         String result = resp.toAbsolute("./.#/../../");
 
-        Assert.assertEquals(
-                "http://localhost:8080/level1/level2/#/../../", result);
+        Assert.assertEquals("http://localhost:8080/level1/level2/#/../../", result);
     }
 
 
@@ -504,7 +491,7 @@ public class TestResponse extends TomcatBaseTest {
     }
 
 
-    @Test(expected=IllegalArgumentException.class)
+    @Test(expected = IllegalArgumentException.class)
     public void testEncodeRedirectURL05() throws Exception {
         doTestEncodeRedirectURL("../../..", "throws IAE");
     }
@@ -610,7 +597,7 @@ public class TestResponse extends TomcatBaseTest {
         // Do test
         response.sendRedirect(input);
         String location = response.getHeader("Location");
-        Assert.assertEquals(expectedLocation,  location);
+        Assert.assertEquals(expectedLocation, location);
     }
 
 
@@ -645,7 +632,7 @@ public class TestResponse extends TomcatBaseTest {
     private static final String TEXT_ISO_8859_1 = TEXT + ";charset=" + ISO_8859_1;
     private static final String TEXT_UTF_8 = TEXT + ";charset=" + UTF_8;
     private static final String TEXT_UNKNOWN = TEXT + ";charset=" + UNKNOWN;
-    private static final Locale UNDETERMINED = new Locale("und");
+    private static final Locale UNDETERMINED = Locale.forLanguageTag("xxx");
 
     @Test
     public void testSetCharacterEncoding01() {
@@ -710,7 +697,7 @@ public class TestResponse extends TomcatBaseTest {
     }
 
 
-    @Test(expected =  UnsupportedEncodingException.class)
+    @Test(expected = UnsupportedEncodingException.class)
     public void testSetCharacterEncoding06() throws IOException {
         Response response = setupResponse();
 
@@ -805,7 +792,7 @@ public class TestResponse extends TomcatBaseTest {
     }
 
 
-    @Test(expected =  UnsupportedEncodingException.class)
+    @Test(expected = UnsupportedEncodingException.class)
     public void testSetContentType05() throws IOException {
         Response response = setupResponse();
         response.getContext().addLocaleEncodingMappingParameter(Locale.UK.toLanguageTag(), UNKNOWN);
@@ -884,7 +871,7 @@ public class TestResponse extends TomcatBaseTest {
     }
 
 
-    @Test(expected =  UnsupportedEncodingException.class)
+    @Test(expected = UnsupportedEncodingException.class)
     public void testSetLocale05() throws IOException {
         Response response = setupResponse();
 
@@ -959,6 +946,26 @@ public class TestResponse extends TomcatBaseTest {
         Assert.assertEquals(ISO_8859_1, response.getCharacterEncoding());
     }
 
+    @Test
+    public void testStatusChange() throws Exception {
+        // Setup Tomcat instance
+        Tomcat tomcat = getTomcatInstance();
+
+        // No file system docBase required
+        Context ctx = getProgrammaticRootContext();
+
+        Tomcat.addServlet(ctx, "servlet", new ErrorPageServlet());
+        ctx.addServletMappingDecoded("/error", "servlet");
+        ErrorPage servletErrorPage = new ErrorPage();
+        servletErrorPage.setErrorCode(404);
+        servletErrorPage.setLocation("/error");
+        ctx.addErrorPage(servletErrorPage);
+
+        tomcat.start();
+
+        int rc = getUrl("http://localhost:" + getPort() + "/missing", new ByteChunk(), null);
+        Assert.assertEquals(202, rc);
+    }
 
     private Response setupResponse() {
         Connector connector = new Connector();
@@ -982,12 +989,9 @@ public class TestResponse extends TomcatBaseTest {
         private static final long serialVersionUID = 1L;
 
         @Override
-        protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-                throws ServletException, IOException {
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-            resp.setContentType("multipart/related;" +
-                    "boundary=1_4F50BD36_CDF8C28;" +
-                    "Start=\"<31671603.smil>\";" +
+            resp.setContentType("multipart/related;" + "boundary=1_4F50BD36_CDF8C28;" + "Start=\"<31671603.smil>\";" +
                     "Type=\"application/smil;charset=UTF-8\"");
 
             // Should be ISO-8859-1 because the charset in the above is part
@@ -1000,5 +1004,18 @@ public class TestResponse extends TomcatBaseTest {
             }
         }
 
+    }
+
+    private static final class ErrorPageServlet extends HttpServlet {
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+            if (resp.getStatus() == 404) {
+                resp.setStatus(202);
+            } else {
+                resp.setStatus(500);
+            }
+        }
     }
 }

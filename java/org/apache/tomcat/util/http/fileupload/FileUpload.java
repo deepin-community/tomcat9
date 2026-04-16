@@ -33,14 +33,10 @@ package org.apache.tomcat.util.http.fileupload;
 public class FileUpload
     extends FileUploadBase {
 
-    // ----------------------------------------------------------- Data members
-
     /**
      * The factory to use to create new form items.
      */
     private FileItemFactory fileItemFactory;
-
-    // ----------------------------------------------------------- Constructors
 
     /**
      * Constructs an uninitialized instance of this class.
@@ -48,24 +44,9 @@ public class FileUpload
      * A factory must be
      * configured, using {@code setFileItemFactory()}, before attempting
      * to parse requests.
-     *
-     * @see #FileUpload(FileItemFactory)
      */
     public FileUpload() {
     }
-
-    /**
-     * Constructs an instance of this class which uses the supplied factory to
-     * create {@code FileItem} instances.
-     *
-     * @see #FileUpload()
-     * @param fileItemFactory The factory to use for creating file items.
-     */
-    public FileUpload(final FileItemFactory fileItemFactory) {
-        this.fileItemFactory = fileItemFactory;
-    }
-
-    // ----------------------------------------------------- Property accessors
 
     /**
      * Returns the factory class used when creating file items.
@@ -80,11 +61,11 @@ public class FileUpload
     /**
      * Sets the factory class to use when creating file items.
      *
-     * @param factory The factory class for new file items.
+     * @param fileItemFactory The factory class for new file items.
      */
     @Override
-    public void setFileItemFactory(final FileItemFactory factory) {
-        this.fileItemFactory = factory;
+    public void setFileItemFactory(final FileItemFactory fileItemFactory) {
+        this.fileItemFactory = fileItemFactory;
     }
 
 }

@@ -32,7 +32,6 @@ import org.apache.juli.logging.LogFactory;
 
 /**
  * Implementation of <b>JdbcInterceptor</b> that proxies resultSets and statements.
- * @author Guillermo Fernandes
  */
 public class StatementDecoratorInterceptor extends AbstractCreateStatementInterceptor {
 
@@ -149,7 +148,7 @@ public class StatementDecoratorInterceptor extends AbstractCreateStatementInterc
     /**
      * Class to measure query execute time.
      */
-    protected class StatementProxy<T extends java.sql.Statement> implements InvocationHandler {
+    protected class StatementProxy<T extends Statement> implements InvocationHandler {
 
         protected boolean closed = false;
         protected T delegate;
@@ -263,7 +262,7 @@ public class StatementDecoratorInterceptor extends AbstractCreateStatementInterc
             buf.append(getDelegate());
             buf.append("; Connection=");
             buf.append(getConnection());
-            buf.append("]");
+            buf.append(']');
             return buf.toString();
         }
     }

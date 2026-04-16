@@ -31,23 +31,31 @@ public class TestHttp2Section_3_5 extends Http2TestBase {
         doHttpUpgrade();
 
         // Server settings
-        parser.readFrame(true);
-        Assert.assertEquals("0-Settings-[3]-[200]\n" +
-                "0-Settings-End\n"
-                , output.getTrace());
+        parser.readFrame();
+        Assert.assertEquals("0-Settings-[3]-[200]\n" + "0-Settings-End\n", output.getTrace());
         output.clearTrace();
 
         // Should send client preface here. This will trigger an error.
         // Send two pings (2*(9+8)=34 bytes) as server looks for entire preface
         // of 24 bytes.
         sendPing();
-        sendPing();
+        // Depending on timing, this ping may fail after the header has been
+        // sent but before the ping body since:
+        // 9 (ping 1 header) + 8 (ping 1 body) + 9 (ping 2 header) = 26 which
+        // which is enough data for the server to determine that the preface is
+        // invalid and close the connection. A subsequent attempt to send ping 2
+        // body will fail.
+        try {
+            sendPing();
+        } catch (IOException ignore) {
+            // Ignore
+        }
 
         // If the client preface had been valid, this would be an
         // acknowledgement. Of the settings. As the preface was invalid, it
         // should be a GOAWAY frame.
         try {
-            parser.readFrame(true);
+            parser.readFrame();
             Assert.assertTrue(output.getTrace(), output.getTrace().startsWith("0-Goaway-[1]-[1]-["));
         } catch (IOException ioe) {
             // Ignore

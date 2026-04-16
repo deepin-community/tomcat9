@@ -38,7 +38,6 @@ Export-Package: \
     org.apache.catalina.security,\
     org.apache.catalina.servlets,\
     org.apache.catalina.session,\
-    org.apache.catalina.ssi,\
     org.apache.catalina.startup,\
     org.apache.catalina.users,\
     org.apache.catalina.util,\
@@ -65,6 +64,7 @@ Export-Package: \
     org.apache.tomcat.util.codec.binary,\
     org.apache.tomcat.util.collections,\
     org.apache.tomcat.util.compat,\
+    org.apache.tomcat.util.concurrent,\
     org.apache.tomcat.util.descriptor,\
     org.apache.tomcat.util.descriptor.tagplugin,\
     org.apache.tomcat.util.descriptor.web,\
@@ -87,17 +87,18 @@ Export-Package: \
     org.apache.tomcat.util.scan,\
     org.apache.tomcat.util.security,\
     org.apache.tomcat.util.threads
+X-Compile-Source-JDK: ${compile.release}
+X-Compile-Target-JDK: ${compile.release}
 
 -includepackage: \
     org.apache.naming.factory.webservices,\
     org.apache.tomcat.util.bcel,\
     org.apache.tomcat.util.http.fileupload.util.mime,\
     org.apache.tomcat.util.json,\
-    org.apache.tomcat.util.net.jsse,\
-    org.apache.tomcat.util.threads.res
+    org.apache.tomcat.util.net.jsse
 
--includeresource.notice2: META-INF/NOTICE;literal="${replace;${cat;../META-INF/servlet-api.jar.notice};@YEAR@;${year}}\n"
--includeresource.license2: {META-INF/LICENSE=../META-INF/servlet-api.jar.license}
+-includeresource.notice2: META-INF/NOTICE=${tomcat.output}/manifests/servlet-api.jar.notice
+-includeresource.license2: META-INF/LICENSE=${tomcat.output}/manifests/servlet-api.jar.license
 
 Provide-Capability: \
     osgi.contract;\

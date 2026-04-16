@@ -17,6 +17,7 @@
 package org.apache.tomcat.util.net.openssl;
 
 import java.io.IOException;
+import java.security.KeyException;
 import java.security.KeyStoreException;
 import java.util.List;
 import java.util.Set;
@@ -73,8 +74,13 @@ public class OpenSSLUtil extends SSLUtilBase {
         return new OpenSSLContext(certificate, negotiableProtocols);
     }
 
-
+    @Deprecated
     public static X509KeyManager chooseKeyManager(KeyManager[] managers) throws Exception {
+        return chooseKeyManager(managers, true);
+    }
+
+
+    public static X509KeyManager chooseKeyManager(KeyManager[] managers, boolean throwOnMissing) throws Exception {
         if (managers == null) {
             return null;
         }
@@ -88,7 +94,12 @@ public class OpenSSLUtil extends SSLUtilBase {
                 return (X509KeyManager) manager;
             }
         }
-        throw new IllegalStateException(sm.getString("openssl.keyManagerMissing"));
+        if (throwOnMissing) {
+            throw new IllegalStateException(sm.getString("openssl.keyManagerMissing"));
+        }
+
+        log.warn(sm.getString("openssl.keyManagerMissing.warn"));
+        return null;
     }
 
 
@@ -100,20 +111,20 @@ public class OpenSSLUtil extends SSLUtilBase {
             // No (or invalid?) certificate chain was provided for the cert
             String msg = sm.getString("openssl.nonJsseChain", certificate.getCertificateChainFile());
             if (log.isDebugEnabled()) {
-                log.info(msg, e);
+                log.debug(msg, e);
             } else {
                 log.info(msg);
             }
             return null;
-        } catch (KeyStoreException | IOException e) {
+        } catch (KeyStoreException | KeyException | IOException e) {
             // Depending on what is presented, JSSE may also throw
             // KeyStoreException or IOException if it doesn't understand the
             // provided file.
             if (certificate.getCertificateFile() != null) {
-                String msg = sm.getString("openssl.nonJsseCertificate",
-                        certificate.getCertificateFile(), certificate.getCertificateKeyFile());
+                String msg = sm.getString("openssl.nonJsseCertificate", certificate.getCertificateFile(),
+                        certificate.getCertificateKeyFile());
                 if (log.isDebugEnabled()) {
-                    log.info(msg, e);
+                    log.debug(msg, e);
                 } else {
                     log.info(msg);
                 }

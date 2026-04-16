@@ -12,11 +12,11 @@ Forwarded: not-needed
  .../tomcat/util/net/openssl/ciphers/TesterOpenSSL.java | 18 ++++++++++++++++++
  3 files changed, 20 insertions(+), 2 deletions(-)
 
-diff --git a/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java b/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java
-index ab5e033..d6a7ad9 100644
---- a/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java
-+++ b/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java
-@@ -76,7 +76,7 @@ public class TestCipher {
+Index: tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java
+===================================================================
+--- tomcat9.orig/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java	2025-10-25 17:10:36.729264839 +0200
++++ tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TestCipher.java	2025-10-25 17:10:36.728882300 +0200
+@@ -76,7 +76,7 @@
          // OpenSSL does not include ECDH/ECDHE ciphers in all and there is no
          //         EC alias. Use aRSA.
          // OpenSSL 1.0.0 onwards does not include eNULL in all.
@@ -25,11 +25,11 @@ index ab5e033..d6a7ad9 100644
  
          Set<String> expectedCipherSuites = new HashSet<>();
          for (Cipher cipher : Cipher.values()) {
-diff --git a/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java b/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java
-index a03d97b..5601c91 100644
---- a/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java
-+++ b/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java
-@@ -575,7 +575,7 @@ public class TestOpenSSLCipherConfigurationParser {
+Index: tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java
+===================================================================
+--- tomcat9.orig/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java	2025-10-25 17:10:36.729264839 +0200
++++ tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TestOpenSSLCipherConfigurationParser.java	2025-10-25 17:10:36.729147298 +0200
+@@ -573,7 +573,7 @@
  
      private void testSpecification(String specification) throws Exception {
          // Filter out cipher suites that OpenSSL does not implement
@@ -38,11 +38,11 @@ index a03d97b..5601c91 100644
          List<String> jsseCipherListFromOpenSSL =
                  OpenSSLCipherConfigurationParser.parseExpression(openSSLCipherList);
          List<String> jsseCipherListFromParser =
-diff --git a/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java b/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java
-index 9dafe46..97199cc 100644
---- a/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java
-+++ b/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java
-@@ -99,6 +99,24 @@ public class TesterOpenSSL {
+Index: tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java
+===================================================================
+--- tomcat9.orig/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java	2025-10-25 17:10:36.729264839 +0200
++++ tomcat9/test/org/apache/tomcat/util/net/openssl/ciphers/TesterOpenSSL.java	2025-10-25 17:10:36.729244629 +0200
+@@ -105,6 +105,24 @@
          unimplemented.add(Cipher.SSL2_RC4_128_EXPORT40_WITH_MD5);
          unimplemented.add(Cipher.SSL2_IDEA_128_CBC_WITH_MD5);
          unimplemented.add(Cipher.SSL2_DES_192_EDE3_CBC_WITH_MD5);

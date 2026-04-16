@@ -34,6 +34,7 @@ import org.apache.catalina.Context;
 import org.apache.catalina.connector.Connector;
 import org.apache.juli.logging.Log;
 import org.apache.juli.logging.LogFactory;
+import org.apache.tomcat.util.modeler.Registry;
 import org.apache.tomcat.util.scan.StandardJarScanFilter;
 import org.apache.tomcat.util.scan.StandardJarScanner;
 
@@ -57,6 +58,7 @@ public class EmbeddedTomcat {
     }
 
     public static void main(String... args) throws Exception {
+        Registry.disableRegistry();
         Tomcat tomcat = new Tomcat();
         resetLogging();
         tomcat.setPort(8080);

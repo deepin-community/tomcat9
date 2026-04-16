@@ -43,6 +43,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+import javax.sql.XAConnection;
+
 import org.apache.juli.logging.Log;
 import org.apache.juli.logging.LogFactory;
 
@@ -51,7 +53,6 @@ import org.apache.juli.logging.LogFactory;
  * The ConnectionPool uses a {@link PoolProperties} object for storing all the meta information about the connection pool.
  * As the underlying implementation, the connection pool uses {@link java.util.concurrent.BlockingQueue} to store active and idle connections.
  * A custom implementation of a fair {@link FairBlockingQueue} blocking queue is provided with the connection pool itself.
- * @version 1.0
  */
 public class ConnectionPool {
 
@@ -114,7 +115,7 @@ public class ConnectionPool {
     /**
      * Executor service used to cancel Futures
      */
-    private ThreadPoolExecutor cancellator = new ThreadPoolExecutor(0,1,1000,TimeUnit.MILLISECONDS,new LinkedBlockingQueue<Runnable>());
+    private ThreadPoolExecutor cancellator = new ThreadPoolExecutor(0,1,1000,TimeUnit.MILLISECONDS,new LinkedBlockingQueue<>());
 
     /**
      * reference to the JMX mbean
@@ -365,8 +366,10 @@ public class ConnectionPool {
         //cache the constructor
         if (proxyClassConstructor == null ) {
             Class<?> proxyClass = xa ?
-                Proxy.getProxyClass(ConnectionPool.class.getClassLoader(), new Class[] {java.sql.Connection.class,javax.sql.PooledConnection.class, javax.sql.XAConnection.class}) :
-                Proxy.getProxyClass(ConnectionPool.class.getClassLoader(), new Class[] {java.sql.Connection.class,javax.sql.PooledConnection.class});
+                    Proxy.getProxyClass(ConnectionPool.class.getClassLoader(),
+                            new Class[] {Connection.class, javax.sql.PooledConnection.class, XAConnection.class}) :
+                    Proxy.getProxyClass(ConnectionPool.class.getClassLoader(),
+                            new Class[] {Connection.class, javax.sql.PooledConnection.class});
             proxyClassConstructor = proxyClass.getConstructor(new Class[] { InvocationHandler.class });
         }
         return proxyClassConstructor;
@@ -429,7 +432,9 @@ public class ConnectionPool {
                 interceptor.setProperties(proxies[i].getProperties());
                 interceptor.poolClosed(this);
             }catch (Exception x) {
-                log.debug("Unable to inform interceptor of pool closure.",x);
+                if (log.isDebugEnabled()) {
+                    log.debug("Unable to inform interceptor of pool closure.",x);
+                }
             }
         }
     } //closePool
@@ -786,7 +791,7 @@ public class ConnectionPool {
         } catch (Exception e) {
             error = true;
             if (log.isDebugEnabled()) {
-              log.debug("Unable to create a new JDBC connection.", e);
+                log.debug("Unable to create a new JDBC connection.", e);
             }
             if (e instanceof SQLException) {
                 throw (SQLException)e;
@@ -797,7 +802,7 @@ public class ConnectionPool {
             }
         } finally {
             // con can never be null here
-            if (error ) {
+            if (error) {
                 release(con);
             }
             con.unlock();
@@ -945,6 +950,14 @@ public class ConnectionPool {
         if (con.isDiscarded()) {
           return true;
         }
+        try {
+            if (con.isClosed()) {
+                return true;
+            }
+        } catch (SQLException e) {
+            log.warn("Unable to check if connection is closed", e);
+            return true;
+        }
         if (isClosed()) {
           return true;
         }
@@ -1084,7 +1097,7 @@ public class ConnectionPool {
                     long time = con.getTimestamp();
                     long now = System.currentTimeMillis();
                     if (shouldAbandon() && (now - time) > con.getAbandonTimeout()) {
-                        busy.remove(con);
+                        locked.remove();
                         abandon(con);
                         setToNull = true;
                     } else if (sto > 0 && (now - time) > (sto * 1000L)) {
@@ -1100,7 +1113,9 @@ public class ConnectionPool {
                 }
             } //while
         } catch (ConcurrentModificationException e) {
-            log.debug("checkAbandoned failed." ,e);
+            if (log.isDebugEnabled()) {
+                log.debug("checkAbandoned failed." ,e);
+            }
         } catch (Exception e) {
             log.warn("checkAbandoned failed, it will be retried.",e);
         }
@@ -1135,7 +1150,7 @@ public class ConnectionPool {
                     if (shouldReleaseIdle(now, con, time)) {
                         releasedIdleCount.incrementAndGet();
                         release(con);
-                        idle.remove(con);
+                        unlocked.remove();
                         setToNull = true;
                     } else {
                         //do nothing
@@ -1148,7 +1163,9 @@ public class ConnectionPool {
                 }
             } //while
         } catch (ConcurrentModificationException e) {
-            log.debug("checkIdle failed." ,e);
+            if (log.isDebugEnabled()) {
+                log.debug("checkIdle failed." ,e);
+            }
         } catch (Exception e) {
             log.warn("checkIdle failed, it will be retried.",e);
         }
@@ -1198,7 +1215,8 @@ public class ConnectionPool {
                         release = !reconnectIfExpired(con) || !con.validate(PooledConnection.VALIDATE_IDLE);
                     }
                     if (release) {
-                        idle.remove(con);
+                        releasedIdleCount.incrementAndGet();
+                        unlocked.remove();
                         release(con);
                     }
                 } finally {
@@ -1206,7 +1224,9 @@ public class ConnectionPool {
                 }
             } //while
         } catch (ConcurrentModificationException e) {
-            log.debug("testAllIdle failed." ,e);
+            if (log.isDebugEnabled()) {
+                log.debug("testAllIdle failed." ,e);
+            }
         } catch (Exception e) {
             log.warn("testAllIdle failed, it will be retried.",e);
         }
@@ -1390,7 +1410,7 @@ public class ConnectionPool {
     }
 
     /**
-     * Tread safe wrapper around a future for the regular queue
+     * Thread safe wrapper around a future for the regular queue
      * This one retrieves the pooled connection object
      * and performs the initialization according to
      * interceptors and validation rules.
@@ -1453,7 +1473,9 @@ public class ConnectionPool {
                 if (configured.compareAndSet(false, true)) {
                     try {
                         pc = borrowConnection(System.currentTimeMillis(),pc, null, null);
-                        result = ConnectionPool.this.setupConnection(pc);
+                        if (pc != null) {
+                            result = ConnectionPool.this.setupConnection(pc);
+                        }
                     } catch (SQLException x) {
                         cause = x;
                     } finally {
@@ -1495,11 +1517,13 @@ public class ConnectionPool {
         public void run() {
             try {
                 Connection con = get(); //complete this future
-                con.close(); //return to the pool
+                if (con != null) {
+                    con.close(); //return to the pool
+                }
             }catch (ExecutionException ex) {
                 //we can ignore this
             }catch (Exception x) {
-                ConnectionPool.log.error("Unable to cancel ConnectionFuture.",x);
+                log.error("Unable to cancel ConnectionFuture.",x);
             }
         }
 
@@ -1551,7 +1575,8 @@ public class ConnectionPool {
         }
     }
 
-    public static Set<TimerTask> getPoolCleaners() {
+    // Testing use only
+    public static synchronized Set<TimerTask> getPoolCleaners() {
         return Collections.<TimerTask>unmodifiableSet(cleaners);
     }
 
@@ -1559,7 +1584,8 @@ public class ConnectionPool {
         return poolVersion.get();
     }
 
-    public static Timer getPoolTimer() {
+    // Testing use only
+    public static synchronized Timer getPoolTimer() {
         return poolCleanTimer;
     }
 
@@ -1599,7 +1625,7 @@ public class ConnectionPool {
                         pool.testAllIdle(true);
                     }
                 } catch (Exception x) {
-                    log.error("", x);
+                    log.error(x.toString(), x);
                 }
             }
         }

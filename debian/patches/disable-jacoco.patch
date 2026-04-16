@@ -1,0 +1,79 @@
+From: Markus Koschany <apo@debian.org>
+Date: Fri, 29 Apr 2022 21:40:01 +0200
+Subject: disable jacoco
+
+Forwarded: not-needed
+---
+ build.xml | 29 +----------------------------
+ 1 file changed, 1 insertion(+), 28 deletions(-)
+
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:14:07.580271843 +0100
++++ tomcat9/build.xml	2026-02-01 16:15:46.387675378 +0100
+@@ -2029,7 +2029,7 @@
+   <!-- ==================== End of Test Profile System ==================== -->
+ 
+   <target name="test" description="Runs the JUnit test cases"
+-          depends="-test-name-default,test-nio,test-nio2,test-apr,coverage-report,test-status" />
++          depends="-test-name-default,test-nio,test-nio2,test-apr,test-status" />
+ 
+   <target name="test-clean" description="Runs the JUnit test cases"
+           depends="clean-classes,-test-name-default,test-nio,test-nio2,coverage-report,test-status" />
+@@ -2161,10 +2161,6 @@
+ 
+     <sequential>
+       <mkdir dir="${test.reports}" />
+-      <jacoco:coverage
+-          enabled="${test.coverage}"
+-          destfile="${coverage.datafile}"
+-          >
+         <junit printsummary="${junit.printsummary}" fork="yes" dir="." showoutput="${junit.showoutput}"
+           errorproperty="test.result.error"
+           failureproperty="test.result.failure"
+@@ -2243,7 +2239,6 @@
+             <fileset dir="test" includes="**/SecurityManager.java" excludes="${test.exclude}" />
+           </batchtest>
+         </junit>
+-      </jacoco:coverage>
+     </sequential>
+   </macrodef>
+ 
+@@ -2251,21 +2246,6 @@
+           depends="test-nio,test-nio2,test-apr"
+           description="Creates report from gathered Code coverage results">
+ 
+-    <jacoco:report>
+-      <executiondata>
+-        <file file="${coverage.datafile}"/>
+-      </executiondata>
+-      <structure name="Tomcat 9.0.x Code Coverage">
+-        <classfiles>
+-          <fileset dir="${tomcat.classes}"/>
+-        </classfiles>
+-        <sourcefiles encoding="UTF-8">
+-          <fileset dir="java"/>
+-        </sourcefiles>
+-      </structure>
+-      <html destdir="${coverage.out}"/>
+-    </jacoco:report>
+-
+   </target>
+ 
+   <target name="spotbugs"
+@@ -3832,15 +3812,8 @@
+     <path id="jacoco.classpath">
+       <fileset file="${jacoco.jar}" />
+     </path>
+-
+-    <taskdef uri="antlib:org.jacoco.ant"
+-             resource="org/jacoco/ant/antlib.xml"
+-             classpathref="jacoco.classpath"
+-             />
+-
+   </target>
+ 
+-
+   <target name="download-spotbugs"
+           if="${execute.spotbugs}"
+           description="Download SpotBugs" >

@@ -23,11 +23,10 @@ import javax.management.MBeanFeatureInfo;
 
 
 /**
- * <p>Convenience base class for <code>AttributeInfo</code> and
- * <code>OperationInfo</code> classes that will be used to collect configuration
- * information for the <code>ModelMBean</code> beans exposed for management.</p>
- *
- * @author Craig R. McClanahan
+ * <p>
+ * Convenience base class for <code>AttributeInfo</code> and <code>OperationInfo</code> classes that will be used to
+ * collect configuration information for the <code>ModelMBean</code> beans exposed for management.
+ * </p>
  */
 public class FeatureInfo implements Serializable {
     private static final long serialVersionUID = -911529176124712296L;
@@ -55,8 +54,7 @@ public class FeatureInfo implements Serializable {
 
 
     /**
-     * @return the name of this feature, which must be unique among features
-     *  in the same collection.
+     * @return the name of this feature, which must be unique among features in the same collection.
      */
     public String getName() {
         return this.name;

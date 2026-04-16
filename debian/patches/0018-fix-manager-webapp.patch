@@ -4,8 +4,10 @@ Author: TJ <ubuntu@iam.tj>, Gianfranco Costamagna <costamagnagianfranco@yahoo.it
 Bug-Ubuntu: https://bugs.launchpad.net/bugs/1128067
 Reviewed-By: Gianfranco Costamagna <costamagnagianfranco@yahoo.it>
 Last-Update: 2013-08-01
---- a/webapps/host-manager/WEB-INF/manager.xml
-+++ b/webapps/host-manager/WEB-INF/manager.xml
+Index: tomcat9/webapps/host-manager/WEB-INF/manager.xml
+===================================================================
+--- tomcat9.orig/webapps/host-manager/WEB-INF/manager.xml	2026-02-01 16:12:48.297279609 +0100
++++ tomcat9/webapps/host-manager/WEB-INF/manager.xml	2026-02-01 16:12:48.293914190 +0100
 @@ -20,7 +20,7 @@
      Context configuration file for the Tomcat Manager Web App
  
@@ -15,9 +17,11 @@ Last-Update: 2013-08-01
           privileged="true" antiResourceLocking="false" >
    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor"
                     sameSiteCookies="strict" />
---- a/webapps/docs/manager-howto.xml
-+++ b/webapps/docs/manager-howto.xml
-@@ -74,7 +74,7 @@
+Index: tomcat9/webapps/docs/manager-howto.xml
+===================================================================
+--- tomcat9.orig/webapps/docs/manager-howto.xml	2026-02-01 16:12:48.297279609 +0100
++++ tomcat9/webapps/docs/manager-howto.xml	2026-02-01 16:12:48.294196632 +0100
+@@ -73,7 +73,7 @@
  <code>$CATALINA_BASE/conf/[enginename]/[hostname]</code> folder. Here is an
  example:</p>
  <source><![CDATA[<Context privileged="true" antiResourceLocking="false"
@@ -25,10 +29,12 @@ Last-Update: 2013-08-01
 +         docBase="${catalina.home}/../tomcat9-admin/manager">
    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor"
                     sameSiteCookies="strict" />
-   <Valve className="org.apache.catalina.valves.RemoteAddrValve"
---- a/conf/catalina.policy
-+++ b/conf/catalina.policy
-@@ -185,7 +185,7 @@
+   <Valve className="org.apache.catalina.valves.RemoteCIDRValve"
+Index: tomcat9/conf/catalina.policy
+===================================================================
+--- tomcat9.orig/conf/catalina.policy	2026-02-01 16:12:48.297279609 +0100
++++ tomcat9/conf/catalina.policy	2026-02-01 16:12:48.294396237 +0100
+@@ -189,7 +189,7 @@
  // - default CATALINA_HOME == CATALINA_BASE
  // - CATALINA_HOME != CATALINA_BASE, per instance Manager in CATALINA_BASE
  // - CATALINA_HOME != CATALINA_BASE, shared Manager in CATALINA_HOME
@@ -37,7 +43,7 @@ Last-Update: 2013-08-01
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina";
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina.ha.session";
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina.manager";
-@@ -193,7 +193,7 @@
+@@ -197,7 +197,7 @@
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina.util";
      permission org.apache.catalina.security.DeployXmlPermission "manager";
  };
@@ -46,7 +52,7 @@ Last-Update: 2013-08-01
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina";
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina.ha.session";
      permission java.lang.RuntimePermission "accessClassInPackage.org.apache.catalina.manager";
-@@ -208,10 +208,10 @@
+@@ -212,10 +212,10 @@
  // - default CATALINA_HOME == CATALINA_BASE
  // - CATALINA_HOME != CATALINA_BASE, per instance Host Manager in CATALINA_BASE
  // - CATALINA_HOME != CATALINA_BASE, shared Host Manager in CATALINA_HOME
@@ -59,7 +65,7 @@ Last-Update: 2013-08-01
      permission org.apache.catalina.security.DeployXmlPermission "host-manager";
  };
  
-@@ -257,4 +257,4 @@
+@@ -261,4 +261,4 @@
  //
  // The permissions granted to a specific JAR
  // grant codeBase "war:file:${catalina.base}/webapps/examples.war*/WEB-INF/lib/foo.jar" {

@@ -211,7 +211,7 @@
                http://tomcat.apache.org/jsp2-example-taglib
             </taglib-uri>
             <taglib-location>
-               /WEB-INF/jsp2/jsp2-example-taglib.tld
+               /WEB-INF/jsp/jsp2-example-taglib.tld
             </taglib-location>
         </taglib>
 
@@ -414,5 +414,10 @@
     <listener>
         <listener-class>websocket.drawboard.DrawboardContextListener</listener-class>
     </listener>
+
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/jsp/403.jsp</location>
+    </error-page>
 
 </web-app>

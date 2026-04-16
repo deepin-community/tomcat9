@@ -38,6 +38,7 @@ import org.apache.tomcat.jdbc.pool.PooledConnection;
 
 public class Connection implements java.sql.Connection {
     Properties info;
+    private boolean closed = false;
 
     public Connection(Properties info) {
         this.info = info;
@@ -57,6 +58,7 @@ public class Connection implements java.sql.Connection {
 
     @Override
     public void close() throws SQLException {
+        closed = true;
         Driver.disconnectCount.incrementAndGet();
     }
 
@@ -156,7 +158,7 @@ public class Connection implements java.sql.Connection {
 
     @Override
     public boolean isClosed() throws SQLException {
-        return false;
+        return closed;
     }
 
     @Override
@@ -218,7 +220,7 @@ public class Connection implements java.sql.Connection {
 
     @Override
     public PreparedStatement prepareStatement(String sql, int resultSetType, int resultSetConcurrency, int resultSetHoldability) throws SQLException {
-        return new org.apache.tomcat.jdbc.test.driver.Statement();
+        return new org.apache.tomcat.jdbc.test.driver.Statement(true);
     }
 
     @Override

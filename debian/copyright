@@ -4,7 +4,7 @@ Source: https://tomcat.apache.org/download-90.cgi
 Files-Excluded: */taglibs-standard-*.jar
 
 Files: *
-Copyright: 2000-2021, The Apache Software Foundation.
+Copyright: 2000-2022, The Apache Software Foundation.
            2002, International Business Machines Corporation.
 License: Apache-2.0
 
@@ -49,7 +49,7 @@ Copyright: 2008,2011, Canonical Ltd.
            2013, Jakub Adam <jakub.adam@ktknet.cz>
            2013-2014, Gianfranco Costamagna <costamagnagianfranco@yahoo.it>
            2013-2018, Emmanuel Bourg <ebourg@apache.org>
-           2016-2021, Markus Koschany <apo@debian.org>
+           2016-2022, Markus Koschany <apo@debian.org>
 License: Apache-2.0
 
 License: Apache-2.0

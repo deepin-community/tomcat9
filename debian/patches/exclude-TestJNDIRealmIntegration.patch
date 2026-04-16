@@ -10,14 +10,14 @@ Forwarded: not-needed
  build.xml | 1 +
  1 file changed, 1 insertion(+)
 
-diff --git a/build.xml b/build.xml
-index 84429db..4b4d289 100644
---- a/build.xml
-+++ b/build.xml
-@@ -1848,6 +1848,7 @@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:13:13.355780156 +0100
++++ tomcat9/build.xml	2026-02-01 16:13:41.345283889 +0100
+@@ -1913,6 +1913,7 @@
        <!-- Exclude these by default as Gump can't run them because the -->
        <!-- classes on which they depend are not in any output JAR.     -->
-       <exclude name="org/apache/tomcat/buildutil/**"/>
+       <exclude name="org/apache/tomcat/buildutil/**" unless="test.includeBuildutil"/>
 +      <exclude name="org/apache/catalina/realm/TestJNDIRealmIntegration.java"/>
      </javac>
      <copy todir="${test.classes}">

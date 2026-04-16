@@ -25,16 +25,22 @@ import javax.websocket.MessageHandler;
 import javax.websocket.RemoteEndpoint;
 import javax.websocket.Session;
 
+import org.apache.juli.logging.Log;
+import org.apache.juli.logging.LogFactory;
 import org.apache.tomcat.util.ExceptionUtils;
+import org.apache.tomcat.util.res.StringManager;
 import org.apache.tomcat.websocket.WrappedMessageHandler;
+import org.apache.tomcat.websocket.WsSession;
 
 /**
  * Common implementation code for the POJO message handlers.
  *
- * @param <T>   The type of message to handle
+ * @param <T> The type of message to handle
  */
-public abstract class PojoMessageHandlerBase<T>
-        implements WrappedMessageHandler {
+public abstract class PojoMessageHandlerBase<T> implements WrappedMessageHandler {
+
+    private final Log log = LogFactory.getLog(PojoMessageHandlerBase.class); // must not be static
+    private static final StringManager sm = StringManager.getManager(PojoMessageHandlerBase.class);
 
     protected final Object pojo;
     protected final Method method;
@@ -45,9 +51,8 @@ public abstract class PojoMessageHandlerBase<T>
     protected final int indexSession;
     protected final long maxMessageSize;
 
-    public PojoMessageHandlerBase(Object pojo, Method method,
-            Session session, Object[] params, int indexPayload, boolean convert,
-            int indexSession, long maxMessageSize) {
+    public PojoMessageHandlerBase(Object pojo, Method method, Session session, Object[] params, int indexPayload,
+            boolean convert, int indexSession, long maxMessageSize) {
         this.pojo = pojo;
         this.method = method;
         // TODO: The method should already be accessible here but the following
@@ -90,9 +95,8 @@ public abstract class PojoMessageHandlerBase<T>
 
 
     /**
-     * Expose the POJO if it is a message handler so the Session is able to
-     * match requests to remove handlers if the original handler has been
-     * wrapped.
+     * Expose the POJO if it is a message handler so the Session is able to match requests to remove handlers if the
+     * original handler has been wrapped.
      */
     @Override
     public final MessageHandler getWrappedHandler() {
@@ -113,7 +117,13 @@ public abstract class PojoMessageHandlerBase<T>
     protected final void handlePojoMethodException(Throwable t) {
         t = ExceptionUtils.unwrapInvocationTargetException(t);
         ExceptionUtils.handleThrowable(t);
-        if (t instanceof RuntimeException) {
+        if (t instanceof EncodeException) {
+            if (log.isDebugEnabled()) {
+                log.debug(sm.getString("pojoMessageHandlerBase.encodeFail", pojo.getClass().getName(), session.getId()),
+                        t);
+            }
+            ((WsSession) session).getLocal().onError(session, t);
+        } else if (t instanceof RuntimeException) {
             throw (RuntimeException) t;
         } else {
             throw new RuntimeException(t.getMessage(), t);

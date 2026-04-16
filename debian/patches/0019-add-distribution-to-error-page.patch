@@ -3,9 +3,11 @@ Description: Adds the name of the distribution to the version of Tomcat
 Author: Yolanda Robla <yolanda.robla@canonical.com>
 Forwarded: not-needed
 Bug-Debian: http://bugs.debian.org/729840
---- a/java/org/apache/catalina/util/ServerInfo.properties
-+++ b/java/org/apache/catalina/util/ServerInfo.properties
-@@ -13,6 +13,6 @@
+Index: tomcat9/java/org/apache/catalina/util/ServerInfo.properties
+===================================================================
+--- tomcat9.orig/java/org/apache/catalina/util/ServerInfo.properties	2026-02-01 16:12:51.042258495 +0100
++++ tomcat9/java/org/apache/catalina/util/ServerInfo.properties	2026-02-01 16:12:51.039682098 +0100
+@@ -13,7 +13,7 @@
  # See the License for the specific language governing permissions and
  # limitations under the License.
  
@@ -13,10 +15,12 @@ Bug-Debian: http://bugs.debian.org/729840
 +server.info=Apache Tomcat/@VERSION@ (@TOMCAT_DISTRIBUTION@)
  server.number=@VERSION_NUMBER@
  server.built=@VERSION_BUILT@
-\ No newline at end of file
---- a/build.xml
-+++ b/build.xml
-@@ -266,6 +266,7 @@
+ server.built.iso=@VERSION_BUILT_ISO@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:12:51.042258495 +0100
++++ tomcat9/build.xml	2026-02-01 16:12:51.040110272 +0100
+@@ -285,6 +285,7 @@
      <filter token="YEAR" value="${year}"/>
      <filter token="VERSION" value="${version}"/>
      <filter token="VERSION_NUMBER" value="${version.number}"/>

@@ -28,59 +28,69 @@ import org.apache.el.lang.ELSupport;
 import org.apache.el.lang.EvaluationContext;
 import org.apache.el.util.MessageFactory;
 
-
-/**
- * @author Jacob Hookom [jacob@hookom.net]
- */
 public abstract class SimpleNode extends ELSupport implements Node {
-    protected Node parent;
 
-    protected Node[] children;
+    /*
+     * Uses SimpleNode rather than Node for performance.
+     *
+     * See https://bz.apache.org/bugzilla/show_bug.cgi?id=68068
+     */
+    protected SimpleNode parent;
+
+    protected SimpleNode[] children;
 
     protected final int id;
 
     protected String image;
 
+
     public SimpleNode(int i) {
         id = i;
     }
+
 
     @Override
     public void jjtOpen() {
         // NOOP by default
     }
 
+
     @Override
     public void jjtClose() {
         // NOOP by default
     }
 
+
     @Override
     public void jjtSetParent(Node n) {
-        parent = n;
+        parent = (SimpleNode) n;
     }
+
 
     @Override
     public Node jjtGetParent() {
         return parent;
     }
 
+
     @Override
     public void jjtAddChild(Node n, int i) {
         if (children == null) {
-            children = new Node[i + 1];
+            children = new SimpleNode[i + 1];
         } else if (i >= children.length) {
-            Node c[] = new Node[i + 1];
+            SimpleNode[] c = new SimpleNode[i + 1];
             System.arraycopy(children, 0, c, 0, children.length);
             children = c;
         }
-        children[i] = n;
+        children[i] = (SimpleNode) n;
     }
+
 
     @Override
     public Node jjtGetChild(int i) {
         return children[i];
     }
+
 
     @Override
     public int jjtGetNumChildren() {
@@ -88,73 +98,75 @@ public abstract class SimpleNode extends ELSupport implements Node {
     }
 
     /*
-     * You can override these two methods in subclasses of SimpleNode to
-     * customize the way the node appears when the tree is dumped. If your
-     * output uses more than one line you should override toString(String),
-     * otherwise overriding toString() is probably all you need to do.
+     * You can override these two methods in subclasses of SimpleNode to customize the way the node appears when the
+     * tree is dumped. If your output uses more than one line you should override toString(String), otherwise overriding
+     * toString() is probably all you need to do.
      */
+
 
     @Override
     public String toString() {
         if (this.image != null) {
-            return ELParserTreeConstants.jjtNodeName[id] + "[" + this.image
-                    + "]";
+            return ELParserTreeConstants.jjtNodeName[id] + "[" + this.image + "]";
         }
         return ELParserTreeConstants.jjtNodeName[id];
     }
+
 
     @Override
     public String getImage() {
         return image;
     }
 
+
     public void setImage(String image) {
         this.image = image;
     }
 
+
     @Override
-    public Class<?> getType(EvaluationContext ctx)
-            throws ELException {
+    public Class<?> getType(EvaluationContext ctx) throws ELException {
         throw new UnsupportedOperationException();
     }
 
+
     @Override
-    public Object getValue(EvaluationContext ctx)
-            throws ELException {
+    public Object getValue(EvaluationContext ctx) throws ELException {
         throw new UnsupportedOperationException();
     }
 
+
     @Override
-    public boolean isReadOnly(EvaluationContext ctx)
-            throws ELException {
+    public boolean isReadOnly(EvaluationContext ctx) throws ELException {
         return true;
     }
 
+
     @Override
-    public void setValue(EvaluationContext ctx, Object value)
-            throws ELException {
+    public void setValue(EvaluationContext ctx, Object value) throws ELException {
         throw new PropertyNotWritableException(MessageFactory.get("error.syntax.set"));
     }
+
 
     @Override
     public void accept(NodeVisitor visitor) throws Exception {
         visitor.visit(this);
-        if (this.children != null && this.children.length > 0) {
+        if (this.children != null) {
             for (Node child : this.children) {
                 child.accept(visitor);
             }
         }
     }
 
+
     @Override
-    public Object invoke(EvaluationContext ctx, Class<?>[] paramTypes,
-            Object[] paramValues) throws ELException {
+    public Object invoke(EvaluationContext ctx, Class<?>[] paramTypes, Object[] paramValues) throws ELException {
         throw new UnsupportedOperationException();
     }
 
+
     @Override
-    public MethodInfo getMethodInfo(EvaluationContext ctx,
-            Class<?>[] paramTypes) throws ELException {
+    public MethodInfo getMethodInfo(EvaluationContext ctx, Class<?>[] paramTypes) throws ELException {
         throw new UnsupportedOperationException();
     }
 
@@ -168,6 +180,7 @@ public abstract class SimpleNode extends ELSupport implements Node {
         result = prime * result + ((image == null) ? 0 : image.hashCode());
         return result;
     }
+
 
     @Override
     public boolean equals(Object obj) {
@@ -188,11 +201,9 @@ public abstract class SimpleNode extends ELSupport implements Node {
         } else if (!image.equals(other.image)) {
             return false;
         }
-        if (!Arrays.equals(children, other.children)) {
-            return false;
-        }
-        return true;
+        return Arrays.equals(children, other.children);
     }
+
 
     /**
      * @since EL 2.2
@@ -201,6 +212,7 @@ public abstract class SimpleNode extends ELSupport implements Node {
     public ValueReference getValueReference(EvaluationContext ctx) {
         return null;
     }
+
 
     /**
      * @since EL 2.2

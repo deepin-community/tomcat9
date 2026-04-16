@@ -6,7 +6,7 @@
  * (the "License"); you may not use this file except in compliance with
  * the License.  You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -31,7 +31,7 @@ import org.apache.juli.logging.LogFactory;
  *
  * @since 2.2.1
  */
-class ObjectNameWrapper {
+final class ObjectNameWrapper {
 
     private static final Log log = LogFactory.getLog(ObjectNameWrapper.class);
 
@@ -42,7 +42,9 @@ class ObjectNameWrapper {
             return ManagementFactory.getPlatformMBeanServer();
         } catch (final LinkageError | Exception e) {
             // ignore - JMX not available
-            log.debug("Failed to get platform MBeanServer", e);
+            if (log.isDebugEnabled()) {
+                log.debug("Failed to get platform MBeanServer", e);
+            }
             return null;
         }
     }
@@ -61,7 +63,7 @@ class ObjectNameWrapper {
 
     private final ObjectName objectName;
 
-    public ObjectNameWrapper(final ObjectName objectName) {
+    ObjectNameWrapper(final ObjectName objectName) {
         this.objectName = objectName;
     }
 
