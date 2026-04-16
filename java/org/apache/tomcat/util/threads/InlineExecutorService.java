@@ -16,6 +16,7 @@
  */
 package org.apache.tomcat.util.threads;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.RejectedExecutionException;
@@ -40,7 +41,7 @@ public class InlineExecutorService extends AbstractExecutorService {
     @Override
     public List<Runnable> shutdownNow() {
         shutdown();
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -55,11 +56,17 @@ public class InlineExecutorService extends AbstractExecutorService {
 
     @Override
     public boolean awaitTermination(long timeout, TimeUnit unit) throws InterruptedException {
+        long timeoutExpiry = System.nanoTime() + unit.toNanos(timeout);
+        long timeoutMillis = unit.toMillis(timeout);
         synchronized (lock) {
-            if (terminated) {
-                return true;
+            /*
+             * Spurious wake-ups are possible. Keep waiting until the service has been terminated or the timeout has
+             * expired.
+             */
+            while (!terminated && timeoutMillis > 0) {
+                lock.wait(timeoutMillis);
+                timeoutMillis = (timeoutExpiry - System.nanoTime()) / 1_000_000;
             }
-            lock.wait(unit.toMillis(timeout));
             return terminated;
         }
     }

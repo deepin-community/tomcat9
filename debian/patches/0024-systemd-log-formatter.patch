@@ -1,9 +1,11 @@
 Description: Adds a log formatter suitable for systemd
 Author: Emmanuel Bourg <ebourg@apache.org>
 Forwarded: no
---- /dev/null
-+++ b/java/org/apache/juli/SystemdFormatter.java
-@@ -0,0 +1,98 @@
+Index: tomcat9/java/org/apache/juli/SystemdFormatter.java
+===================================================================
+--- /dev/null	1970-01-01 00:00:00.000000000 +0000
++++ tomcat9/java/org/apache/juli/SystemdFormatter.java	2026-02-01 16:12:56.602847657 +0100
+@@ -0,0 +1,109 @@
 +/*
 + * Licensed to the Apache Software Foundation (ASF) under one or more
 + * contributor license agreements.  See the NOTICE file distributed with
@@ -38,8 +40,15 @@ Forwarded: no
 + *   </li>
 + *   <li>Tabulations are replaced by spaces (they are escaped as <tt>#011</tt> in /var/log/syslog otherwise)</li>
 + * </ul>
++ *
++ * If systemd isn't enabled the format falls back to the default one-line format.
 + */
 +public class SystemdFormatter extends Formatter {
++
++    /** Default formatter if Tomcat isn't managed by systemd */
++    private final Formatter defaultFormatter = new OneLineFormatter();
++
++    private boolean systemdEnabled = System.getenv("INVOCATION_ID") != null && System.getenv("JOURNAL_STREAM") != null;
 +
 +    /** Mapping between JUL levels and systemd logging levels */
 +    private TreeMap<Integer, String> levelMapping = new TreeMap<>();
@@ -56,6 +65,10 @@ Forwarded: no
 +
 +    @Override
 +    public String format(LogRecord record) {
++        if (!systemdEnabled) {
++            return defaultFormatter.format(record);
++        }
++
 +        StringBuilder sb = new StringBuilder();
 +
 +        // Severity

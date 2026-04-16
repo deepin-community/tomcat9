@@ -6,7 +6,7 @@
  * (the "License"); you may not use this file except in compliance with
  * the License.  You may obtain a copy of the License at
  *
- *      http://www.apache.org/licenses/LICENSE-2.0
+ *      https://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -34,7 +34,6 @@ import org.apache.tomcat.dbcp.pool2.TrackedUse;
  * </p>
  *
  * @param <T> the type of object in the pool
- *
  * @since 2.0
  */
 public class DefaultPooledObject<T> implements PooledObject<T> {
@@ -130,9 +129,7 @@ public class DefaultPooledObject<T> implements PooledObject<T> {
         }
         if (state == PooledObjectState.EVICTION_RETURN_TO_HEAD) {
             state = PooledObjectState.IDLE;
-            if (!idleQueue.offerFirst(this)) {
-                // TODO - Should never happen
-            }
+            idleQueue.offerFirst(this);
         }
 
         return false;
@@ -340,6 +337,5 @@ public class DefaultPooledObject<T> implements PooledObject<T> {
         lastUseInstant = now();
         usedBy.fillInStackTrace();
     }
-
 
 }

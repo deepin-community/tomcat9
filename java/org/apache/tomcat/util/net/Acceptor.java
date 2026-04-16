@@ -21,7 +21,6 @@ import java.util.concurrent.TimeUnit;
 
 import org.apache.juli.logging.Log;
 import org.apache.juli.logging.LogFactory;
-import org.apache.tomcat.jni.Error;
 import org.apache.tomcat.util.ExceptionUtils;
 import org.apache.tomcat.util.res.StringManager;
 
@@ -36,9 +35,8 @@ public class Acceptor<U> implements Runnable {
     private final AbstractEndpoint<?,U> endpoint;
     private String threadName;
     /*
-     * Tracked separately rather than using endpoint.isRunning() as calls to
-     * endpoint.stop() and endpoint.start() in quick succession can cause the
-     * acceptor to continue running when it should terminate.
+     * Tracked separately rather than using endpoint.isRunning() as calls to endpoint.stop() and endpoint.start() in
+     * quick succession can cause the acceptor to continue running when it should terminate.
      */
     private volatile boolean stopCalled = false;
     private final CountDownLatch stopLatch = new CountDownLatch(1);
@@ -65,6 +63,7 @@ public class Acceptor<U> implements Runnable {
     }
 
 
+    @SuppressWarnings("deprecation")
     @Override
     public void run() {
 
@@ -84,9 +83,9 @@ public class Acceptor<U> implements Runnable {
                 // excessive CPU usage.
                 // Therefore, we start with a tight loop but if there isn't a
                 // rapid transition to stop then sleeps are introduced.
-                // < 1ms       - tight loop
+                // < 1ms - tight loop
                 // 1ms to 10ms - 1ms sleep
-                // > 10ms      - 10ms sleep
+                // > 10ms - 10ms sleep
                 while (endpoint.isPaused() && !stopCalled) {
                     if (state != AcceptorState.PAUSED) {
                         pauseStart = System.nanoTime();
@@ -113,7 +112,7 @@ public class Acceptor<U> implements Runnable {
                 state = AcceptorState.RUNNING;
 
                 try {
-                    //if we have reached max connections, wait
+                    // if we have reached max connections, wait
                     endpoint.countUpOrAwaitConnection();
 
                     // Endpoint might have been paused while waiting for latch
@@ -122,19 +121,19 @@ public class Acceptor<U> implements Runnable {
                         continue;
                     }
 
-                    U socket = null;
+                    U socket;
                     try {
                         // Accept the next incoming connection from the server
                         // socket
                         socket = endpoint.serverSocketAccept();
-                    } catch (Exception ioe) {
+                    } catch (Exception e) {
                         // We didn't get a socket
                         endpoint.countDownConnection();
                         if (endpoint.isRunning()) {
                             // Introduce delay if necessary
                             errorDelay = handleExceptionWithDelay(errorDelay);
                             // re-throw
-                            throw ioe;
+                            throw e;
                         } else {
                             break;
                         }
@@ -157,8 +156,8 @@ public class Acceptor<U> implements Runnable {
                     String msg = sm.getString("endpoint.accept.fail");
                     // APR specific.
                     // Could push this down but not sure it is worth the trouble.
-                    if (t instanceof Error) {
-                        Error e = (Error) t;
+                    if (t instanceof org.apache.tomcat.jni.Error) {
+                        org.apache.tomcat.jni.Error e = (org.apache.tomcat.jni.Error) t;
                         if (e.getError() == 233) {
                             // Not an error on HP-UX so log as a warning
                             // so it can be filtered out on that platform
@@ -168,7 +167,7 @@ public class Acceptor<U> implements Runnable {
                             log.error(msg, t);
                         }
                     } else {
-                            log.error(msg, t);
+                        log.error(msg, t);
                     }
                 }
             }
@@ -180,12 +179,10 @@ public class Acceptor<U> implements Runnable {
 
 
     /**
-     * Signals the Acceptor to stop, waiting at most 10 seconds for the stop to
-     * complete before returning. If the stop does not complete in that time a
-     * warning will be logged.
+     * Signals the Acceptor to stop, waiting at most 10 seconds for the stop to complete before returning. If the stop
+     * does not complete in that time a warning will be logged.
      *
-     * @deprecated This method will be removed in Tomcat 10.1.x onwards.
-     *             Use {@link #stop(int)} instead.
+     * @deprecated This method will be removed in Tomcat 10.1.x onwards. Use {@link #stop(int)} instead.
      */
     @Deprecated
     public void stop() {
@@ -194,19 +191,25 @@ public class Acceptor<U> implements Runnable {
 
 
     /**
-     * Signals the Acceptor to stop, optionally waiting for that stop process
-     * to complete before returning. If a wait is requested and the stop does
-     * not complete in that time a warning will be logged.
+     * Signals the Acceptor to stop, optionally waiting for that stop process to complete before returning. If a wait is
+     * requested and the stop does not complete in that time a warning will be logged.
      *
-     * @param waitSeconds The time to wait in seconds. Use a value less than
-     *                    zero for no wait.
+     * @param waitSeconds The time to wait in seconds. Use a value less than zero for no wait.
+     *
+     * @deprecated Unused. Will be remove in Tomcat 11 onwards.
      */
+    @Deprecated
     public void stop(int waitSeconds) {
+        stopMillis(waitSeconds * 1000);
+    }
+
+
+    public void stopMillis(int waitMilliseconds) {
         stopCalled = true;
-        if (waitSeconds > 0) {
+        if (waitMilliseconds > 0) {
             try {
-                if (!stopLatch.await(waitSeconds, TimeUnit.SECONDS)) {
-                   log.warn(sm.getString("acceptor.stop.fail", getThreadName()));
+                if (!stopLatch.await(waitMilliseconds, TimeUnit.MILLISECONDS)) {
+                    log.warn(sm.getString("acceptor.stop.fail", getThreadName()));
                 }
             } catch (InterruptedException e) {
                 log.warn(sm.getString("acceptor.stop.interrupted", getThreadName()), e);
@@ -216,13 +219,13 @@ public class Acceptor<U> implements Runnable {
 
 
     /**
-     * Handles exceptions where a delay is required to prevent a Thread from
-     * entering a tight loop which will consume CPU and may also trigger large
-     * amounts of logging. For example, this can happen if the ulimit for open
-     * files is reached.
+     * Handles exceptions where a delay is required to prevent a Thread from entering a tight loop which will consume
+     * CPU and may also trigger large amounts of logging. For example, this can happen if the ulimit for open files is
+     * reached.
      *
      * @param currentErrorDelay The current delay being applied on failure
-     * @return  The delay to apply on the next failure
+     *
+     * @return The delay to apply on the next failure
      */
     protected int handleExceptionWithDelay(int currentErrorDelay) {
         // Don't delay on first exception
@@ -247,6 +250,9 @@ public class Acceptor<U> implements Runnable {
 
 
     public enum AcceptorState {
-        NEW, RUNNING, PAUSED, ENDED
+        NEW,
+        RUNNING,
+        PAUSED,
+        ENDED
     }
 }

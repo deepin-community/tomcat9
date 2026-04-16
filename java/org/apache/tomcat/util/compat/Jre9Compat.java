@@ -203,8 +203,7 @@ class Jre9Compat extends JreCompat {
     @Override
     public JarFile jarFileNewInstance(File f) throws IOException {
         try {
-            return jarFileConstructor.newInstance(
-                    f, Boolean.TRUE, Integer.valueOf(ZipFile.OPEN_READ), RUNTIME_VERSION);
+            return jarFileConstructor.newInstance(f, Boolean.TRUE, Integer.valueOf(ZipFile.OPEN_READ), RUNTIME_VERSION);
         } catch (ReflectiveOperationException | IllegalArgumentException e) {
             throw new IOException(e);
         }
@@ -253,7 +252,11 @@ class Jre9Compat extends JreCompat {
     public String getModuleName(Class<?> type) {
         try {
             Object module = getModuleMethod.invoke(type);
-            return (String) getNameMethod.invoke(module);
+            String moduleName = (String) getNameMethod.invoke(module);
+            if (moduleName == null) {
+                moduleName = "ALL-UNNAMED";
+            }
+            return moduleName;
         } catch (ReflectiveOperationException e) {
             return "ERROR";
         }

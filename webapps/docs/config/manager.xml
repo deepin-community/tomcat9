@@ -23,8 +23,6 @@
   &project;
 
   <properties>
-    <author email="craigmcc@apache.org">Craig R. McClanahan</author>
-    <author email="yoavs@apache.org">Yoav Shapira</author>
     <title>The Manager Component</title>
   </properties>
 
@@ -139,6 +137,17 @@
         filter pattern in order to be restored.</p>
       </attribute>
 
+      <attribute name="persistAuthenticationNotes" required="false">
+        <p>Should authentication notes (used during FORM authentication) be
+        included when session state is preserved across application restarts?
+        If <code>true</code>, the session's authentication notes are preserved
+        so that an in progress FORM authentication can continue after the
+        application has been restarted. If not specified, the default value of
+        <code>false</code> will be used.<br />See
+        <a href="#Persistence_Across_Restarts">Persistence Across Restarts</a>
+        for more information.</p>
+      </attribute>
+
       <attribute name="processExpiresFrequency" required="false">
         <p>Frequency of the session expiration, and related manager operations.
         Manager operations will be done once for the specified amount of
@@ -176,7 +185,8 @@
 
       <attribute name="sessionAttributeNameFilter" required="false">
         <p>A regular expression used to filter which session attributes will be
-        distributed. An attribute will only be distributed if its name matches
+        serialized for clustering/replication, or storage to any persistent store.
+        An attribute will only be serialized if its name matches
         this pattern. If the pattern is zero length or <code>null</code>, all
         attributes are eligible for distribution. The pattern is anchored so the
         session attribute name must fully match the pattern. As an example, the
@@ -188,7 +198,8 @@
 
       <attribute name="sessionAttributeValueClassNameFilter" required="false">
         <p>A regular expression used to filter which session attributes will be
-        distributed. An attribute will only be distributed if the implementation
+        serialized for clustering/replication, or storage to any persistent store.
+        An attribute will only be serialized if the implementation
         class name of the value matches this pattern. If the pattern is zero
         length or <code>null</code>, all attributes are eligible for
         distribution. The pattern is anchored so the fully qualified class name
@@ -281,6 +292,25 @@
         filter pattern in order to be restored.</p>
       </attribute>
 
+      <attribute name="persistAuthenticationNotes" required="false">
+        <p>Should authentication notes (used during FORM authentication) be
+        included when sessions are swapped out to persistent storage? If
+        <code>true</code>, the session's authentication notes (used during
+        FORM authentication) are preserved so that an in progress FORM
+        authentication can continue after being reloaded (swapped in) from
+        persistent storage. If not specified, the default value of
+        <code>false</code> will be used.</p>
+
+        <p>Please note that if it is possible that the session will be swapped
+        in to a different node to the node from which it was swapped out, all
+        nodes must be upgraded to at least 9.0.66 (the version where this
+        feature was introduced) before this feature is enabled else the swapping
+        in may fail.</p>
+
+        <p>This attribute has been removed for Tomcat 10.1.x onwards which
+        always persists FORM authenticaton notes.</p>
+      </attribute>
+
       <attribute name="processExpiresFrequency" required="false">
         <p>It is the same as described above for the
         <code>org.apache.catalina.session.StandardManager</code> class.
@@ -314,7 +344,8 @@
 
       <attribute name="sessionAttributeNameFilter" required="false">
         <p>A regular expression used to filter which session attributes will be
-        distributed. An attribute will only be distributed if its name matches
+        serialized for clustering/replication, or storage to any persistent store.
+        An attribute will only be serialized if its name matches
         this pattern. If the pattern is zero length or <code>null</code>, all
         attributes are eligible for distribution. The pattern is anchored so the
         session attribute name must fully match the pattern. As an example, the
@@ -326,7 +357,8 @@
 
       <attribute name="sessionAttributeValueClassNameFilter" required="false">
         <p>A regular expression used to filter which session attributes will be
-        distributed. An attribute will only be distributed if the implementation
+        serialized for clustering/replication, or storage to any persistent store.
+        An attribute will only be serialized if the implementation
         class name of the value matches this pattern. If the pattern is zero
         length or <code>null</code>, all attributes are eligible for
         distribution. The pattern is anchored so the fully qualified class name

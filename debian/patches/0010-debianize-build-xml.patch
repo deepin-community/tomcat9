@@ -8,11 +8,11 @@ Last-Update: 2011-05-16
  build.xml | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
 
-diff --git a/build.xml b/build.xml
-index 5c71f48..e7cc2cb 100644
---- a/build.xml
-+++ b/build.xml
-@@ -964,7 +964,7 @@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:12:42.955901911 +0100
++++ tomcat9/build.xml	2026-02-01 16:12:42.953566458 +0100
+@@ -1023,7 +1023,7 @@
      </copy>
    </target>
  
@@ -21,7 +21,7 @@ index 5c71f48..e7cc2cb 100644
      <!-- Compile internal server components -->
      <javac srcdir="java" destdir="${tomcat.classes}"
             debug="${compile.debug}"
-@@ -1409,9 +1409,9 @@
+@@ -1509,9 +1509,9 @@
  
    <target name="deploy" depends="package,build-docs,build-tomcat-jdbc,compile-webapp-examples,deploy-webapps"
            description="Default. Builds a working Tomcat instance">

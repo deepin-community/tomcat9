@@ -47,12 +47,12 @@ public class TestStandardContextValve extends TomcatBaseTest {
         Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        Context ctx = tomcat.addContext("", null);
+        Context ctx = getProgrammaticRootContext();
 
         // Traces order of events across multiple components
         StringBuilder trace = new StringBuilder();
 
-        //Add the error page
+        // Add the error page
         Tomcat.addServlet(ctx, "errorPage", new Bug51653ErrorPage(trace));
         ctx.addServletMappingDecoded("/error", "errorPage");
         // And the handling for 404 responses
@@ -62,19 +62,17 @@ public class TestStandardContextValve extends TomcatBaseTest {
         ctx.addErrorPage(errorPage);
 
         // Add the request listener
-        Bug51653RequestListener reqListener =
-            new Bug51653RequestListener(trace);
+        Bug51653RequestListener reqListener = new Bug51653RequestListener(trace);
         ((StandardContext) ctx).addApplicationEventListener(reqListener);
 
         tomcat.start();
 
         // Request a page that does not exist
-        int rc = getUrl("http://localhost:" + getPort() + "/invalid",
-                new ByteChunk(), null);
+        int rc = getUrl("http://localhost:" + getPort() + "/invalid", new ByteChunk(), null);
 
         // Need to allow time (but not too long in case the test fails) for
         // ServletRequestListener to complete
-        int i = 20;
+        int i = 40;
         while (i > 0) {
             if (trace.toString().endsWith("Destroy")) {
                 break;
@@ -94,7 +92,7 @@ public class TestStandardContextValve extends TomcatBaseTest {
         Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        Context ctx = tomcat.addContext("", null);
+        Context ctx = getProgrammaticRootContext();
 
         // Traces order of events across multiple components
         StringBuilder trace = new StringBuilder();
@@ -113,19 +111,17 @@ public class TestStandardContextValve extends TomcatBaseTest {
         ctx.addErrorPage(errorPage);
 
         // Add the request listener
-        Bug51653RequestListener reqListener =
-            new Bug51653RequestListener(trace);
+        Bug51653RequestListener reqListener = new Bug51653RequestListener(trace);
         ((StandardContext) ctx).addApplicationEventListener(reqListener);
 
         tomcat.start();
 
         // Request a page that does not exist
-        int rc = getUrl("http://localhost:" + getPort() + "/test",
-                new ByteChunk(), null);
+        int rc = getUrl("http://localhost:" + getPort() + "/test", new ByteChunk(), null);
 
         // Need to allow time (but not too long in case the test fails) for
         // ServletRequestListener to complete
-        int i = 20;
+        int i = 40;
         while (i > 0) {
             if (trace.toString().endsWith("Destroy")) {
                 break;
@@ -143,8 +139,7 @@ public class TestStandardContextValve extends TomcatBaseTest {
         private static final long serialVersionUID = 1L;
 
         @Override
-        protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-                throws ServletException, IOException {
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             resp.sendError(Response.SC_NOT_FOUND);
         }
     }
@@ -155,13 +150,12 @@ public class TestStandardContextValve extends TomcatBaseTest {
 
         private StringBuilder sb;
 
-        public Bug51653ErrorPage(StringBuilder sb) {
+        Bug51653ErrorPage(StringBuilder sb) {
             this.sb = sb;
         }
 
         @Override
-        protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-                throws ServletException, IOException {
+        protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
             sb.append("Error");
 
             resp.setContentType("text/plain");
@@ -170,12 +164,11 @@ public class TestStandardContextValve extends TomcatBaseTest {
     }
 
 
-    private static class Bug51653RequestListener
-            implements ServletRequestListener {
+    private static class Bug51653RequestListener implements ServletRequestListener {
 
         private StringBuilder sb;
 
-        public Bug51653RequestListener(StringBuilder sb) {
+        Bug51653RequestListener(StringBuilder sb) {
             this.sb = sb;
         }
 
@@ -234,7 +227,7 @@ public class TestStandardContextValve extends TomcatBaseTest {
         final Tomcat tomcat = getTomcatInstance();
 
         // No file system docBase required
-        final Context ctx = tomcat.addContext("", null);
+        final Context ctx = getProgrammaticRootContext();
 
         Tomcat.addServlet(ctx, "echo", new EchoBodyServlet());
         ctx.addServletMappingDecoded("/echo", "echo");

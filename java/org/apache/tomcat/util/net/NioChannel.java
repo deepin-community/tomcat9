@@ -19,6 +19,7 @@ package org.apache.tomcat.util.net;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.ByteChannel;
+import java.nio.channels.ClosedChannelException;
 import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.channels.Selector;
@@ -28,9 +29,8 @@ import org.apache.tomcat.util.net.NioEndpoint.NioSocketWrapper;
 import org.apache.tomcat.util.res.StringManager;
 
 /**
- * Base class for a SocketChannel wrapper used by the endpoint.
- * This way, logic for an SSL socket channel remains the same as for
- * a non SSL, making sure we don't need to code for any exception cases.
+ * Base class for a SocketChannel wrapper used by the endpoint. This way, logic for an SSL socket channel remains the
+ * same as for a non SSL, making sure we don't need to code for any exception cases.
  */
 public class NioChannel implements ByteChannel, ScatteringByteChannel, GatheringByteChannel {
 
@@ -49,12 +49,17 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     /**
      * Reset the channel
      *
-     * @param channel the socket channel
+     * @param channel       the socket channel
      * @param socketWrapper the socket wrapper
+     *
      * @throws IOException If a problem was encountered resetting the channel
      */
     public void reset(SocketChannel channel, NioSocketWrapper socketWrapper) throws IOException {
-        this.sc = channel;
+        // Don't reset socket on null as it can lead to NPEs
+        if (channel != null) {
+            this.sc = channel;
+        }
+        // Resetting socketWrapper is possible
         this.socketWrapper = socketWrapper;
         bufHandler.reset();
     }
@@ -76,16 +81,15 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     /**
      * Returns true if the network buffer has been flushed out and is empty.
      *
-     * @param block     Unused. May be used when overridden
-     * @param s         Unused. May be used when overridden
-     * @param timeout   Unused. May be used when overridden
-     * @return Always returns <code>true</code> since there is no network buffer
-     *         in the regular channel
+     * @param block   Unused. May be used when overridden
+     * @param s       Unused. May be used when overridden
+     * @param timeout Unused. May be used when overridden
+     *
+     * @return Always returns <code>true</code> since there is no network buffer in the regular channel
      *
      * @throws IOException Never for non-secure channel
      */
-    public boolean flush(boolean block, Selector s, long timeout)
-            throws IOException {
+    public boolean flush(boolean block, Selector s, long timeout) throws IOException {
         return true;
     }
 
@@ -104,6 +108,7 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
      * Close the connection.
      *
      * @param force Should the underlying socket be forcibly closed?
+     *
      * @throws IOException If closing the secure channel fails.
      */
     public void close(boolean force) throws IOException {
@@ -126,12 +131,18 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
      * Writes a sequence of bytes to this channel from the given buffer.
      *
      * @param src The buffer from which bytes are to be retrieved
+     *
      * @return The number of bytes written, possibly zero
+     *
      * @throws IOException If some other I/O error occurs
      */
     @Override
     public int write(ByteBuffer src) throws IOException {
         checkInterruptStatus();
+        if (!src.hasRemaining()) {
+            // Nothing left to write
+            return 0;
+        }
         return sc.write(src);
     }
 
@@ -141,8 +152,7 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     }
 
     @Override
-    public long write(ByteBuffer[] srcs, int offset, int length)
-            throws IOException {
+    public long write(ByteBuffer[] srcs, int offset, int length) throws IOException {
         checkInterruptStatus();
         return sc.write(srcs, offset, length);
     }
@@ -151,8 +161,9 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
      * Reads a sequence of bytes from this channel into the given buffer.
      *
      * @param dst The buffer into which bytes are to be transferred
-     * @return The number of bytes read, possibly zero, or <code>-1</code> if
-     *         the channel has reached end-of-stream
+     *
+     * @return The number of bytes read, possibly zero, or <code>-1</code> if the channel has reached end-of-stream
+     *
      * @throws IOException If some other I/O error occurs
      */
     @Override
@@ -166,8 +177,7 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     }
 
     @Override
-    public long read(ByteBuffer[] dsts, int offset, int length)
-            throws IOException {
+    public long read(ByteBuffer[] dsts, int offset, int length) throws IOException {
         return sc.read(dsts, offset, length);
     }
 
@@ -188,12 +198,13 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     }
 
     /**
-     * Performs SSL handshake hence is a no-op for the non-secure
-     * implementation.
+     * Performs SSL handshake hence is a no-op for the non-secure implementation.
      *
      * @param read  Unused in non-secure implementation
      * @param write Unused in non-secure implementation
+     *
      * @return Always returns zero
+     *
      * @throws IOException Never for non-secure channel
      */
     public int handshake(boolean read, boolean write) throws IOException {
@@ -202,7 +213,7 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
 
     @Override
     public String toString() {
-        return super.toString() + ":" + sc.toString();
+        return super.toString() + ":" + sc;
     }
 
     public int getOutboundRemaining() {
@@ -213,6 +224,7 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
      * Return true if the buffer wrote data. NO-OP for non-secure channel.
      *
      * @return Always returns {@code false} for non-secure channel
+     *
      * @throws IOException Never for non-secure channel
      */
     public boolean flushOutbound() throws IOException {
@@ -220,14 +232,10 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     }
 
     /**
-     * This method should be used to check the interrupt status before
-     * attempting a write.
-     *
-     * If a thread has been interrupted and the interrupt has not been cleared
-     * then an attempt to write to the socket will fail. When this happens the
-     * socket is removed from the poller without the socket being selected. This
-     * results in a connection limit leak for NIO as the endpoint expects the
-     * socket to be selected even in error conditions.
+     * This method should be used to check the interrupt status before attempting a write. If a thread has been
+     * interrupted and the interrupt has not been cleared then an attempt to write to the socket will fail. When this
+     * happens the socket is removed from the poller without the socket being selected. This results in a connection
+     * limit leak for NIO as the endpoint expects the socket to be selected even in error conditions.
      *
      * @throws IOException If the current thread was interrupted
      */
@@ -238,9 +246,11 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
     }
 
     private ApplicationBufferHandler appReadBufHandler;
+
     public void setAppReadBufHandler(ApplicationBufferHandler handler) {
         this.appReadBufHandler = handler;
     }
+
     protected ApplicationBufferHandler getAppReadBufHandler() {
         return appReadBufHandler;
     }
@@ -249,42 +259,50 @@ public class NioChannel implements ByteChannel, ScatteringByteChannel, Gathering
         @Override
         public void close() throws IOException {
         }
+
         @Override
         public boolean isOpen() {
             return false;
         }
+
         @Override
         public void reset(SocketChannel channel, NioSocketWrapper socketWrapper) throws IOException {
         }
+
         @Override
         public void free() {
         }
+
         @Override
         protected ApplicationBufferHandler getAppReadBufHandler() {
             return ApplicationBufferHandler.EMPTY;
         }
+
         @Override
         public void setAppReadBufHandler(ApplicationBufferHandler handler) {
         }
+
         @Override
         public int read(ByteBuffer dst) throws IOException {
             return -1;
         }
+
         @Override
-        public long read(ByteBuffer[] dsts, int offset, int length)
-                throws IOException {
+        public long read(ByteBuffer[] dsts, int offset, int length) throws IOException {
             return -1L;
         }
+
         @Override
         public int write(ByteBuffer src) throws IOException {
             checkInterruptStatus();
-            return -1;
+            throw new ClosedChannelException();
         }
+
         @Override
-        public long write(ByteBuffer[] srcs, int offset, int length)
-                throws IOException {
-            return -1L;
+        public long write(ByteBuffer[] srcs, int offset, int length) throws IOException {
+            throw new ClosedChannelException();
         }
+
         @Override
         public String toString() {
             return "Closed NioChannel";

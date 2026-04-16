@@ -1,9 +1,16 @@
-Description: Fixes the compatibility with the version of Easymock in Debian
-Author: Emmanuel Bourg <ebourg@apache.org>
-Forwarded: no
---- a/test/org/apache/catalina/valves/TestCrawlerSessionManagerValve.java
-+++ b/test/org/apache/catalina/valves/TestCrawlerSessionManagerValve.java
-@@ -58,13 +58,13 @@
+From: Markus Koschany <apo@debian.org>
+Date: Thu, 10 Jul 2025 15:57:06 +0200
+Subject: 0026-easymock4-compatibility
+
+---
+ .../valves/TestCrawlerSessionManagerValve.java     | 28 +++++++++++-----------
+ 1 file changed, 14 insertions(+), 14 deletions(-)
+
+Index: tomcat9/test/org/apache/catalina/valves/TestCrawlerSessionManagerValve.java
+===================================================================
+--- tomcat9.orig/test/org/apache/catalina/valves/TestCrawlerSessionManagerValve.java	2026-02-01 16:12:59.159880489 +0100
++++ tomcat9/test/org/apache/catalina/valves/TestCrawlerSessionManagerValve.java	2026-02-01 16:12:59.157483848 +0100
+@@ -57,13 +57,13 @@
          CrawlerSessionManagerValve valve = new CrawlerSessionManagerValve();
          valve.setCrawlerIps("216\\.58\\.206\\.174");
          valve.setCrawlerUserAgents(valve.getCrawlerUserAgents());
@@ -19,7 +26,7 @@ Forwarded: no
  
          EasyMock.verify(request, session);
      }
-@@ -74,13 +74,13 @@
+@@ -73,13 +73,13 @@
          CrawlerSessionManagerValve valve = new CrawlerSessionManagerValve();
          valve.setCrawlerIps("216\\.58\\.206\\.174");
          valve.setCrawlerUserAgents(valve.getCrawlerUserAgents());
@@ -35,7 +42,7 @@ Forwarded: no
  
          EasyMock.verify(request, session);
      }
-@@ -91,7 +91,7 @@
+@@ -90,7 +90,7 @@
          valve.setCrawlerUserAgents(valve.getCrawlerUserAgents());
          valve.setHostAware(true);
          valve.setContextAware(true);
@@ -44,7 +51,7 @@ Forwarded: no
  
          verifyCrawlingLocalhost(valve, "localhost");
          verifyCrawlingLocalhost(valve, "example.invalid");
-@@ -103,7 +103,7 @@
+@@ -102,7 +102,7 @@
          valve.setCrawlerUserAgents(valve.getCrawlerUserAgents());
          valve.setHostAware(true);
          valve.setContextAware(true);
@@ -53,7 +60,7 @@ Forwarded: no
  
          verifyCrawlingContext(valve, "/examples");
          verifyCrawlingContext(valve, null);
-@@ -114,7 +114,7 @@
+@@ -113,7 +113,7 @@
          CrawlerSessionManagerValve valve = new CrawlerSessionManagerValve();
          valve.setCrawlerIps("216\\.58\\.206\\.174");
          valve.setCrawlerUserAgents(valve.getCrawlerUserAgents());
@@ -62,7 +69,7 @@ Forwarded: no
          valve.setSessionInactiveInterval(0);
          StandardSession session = new StandardSession(TEST_MANAGER);
          session.setId("id");
-@@ -124,7 +124,7 @@
+@@ -123,7 +123,7 @@
  
          EasyMock.replay(request);
  
@@ -71,7 +78,7 @@ Forwarded: no
  
          EasyMock.verify(request);
  
-@@ -143,7 +143,7 @@
+@@ -142,7 +142,7 @@
  
          EasyMock.replay(request, session);
  
@@ -95,18 +102,18 @@ Forwarded: no
 -        HttpSession session = EasyMock.createMock(HttpSession.class);
 +        HttpSession session = (HttpSession) EasyMock.createMock(HttpSession.class);
          if (isBot) {
-             EasyMock.expect(session.getId()).andReturn("id").times(2);
-             session.setAttribute(EasyMock.eq(valve.getClass().getName()), EasyMock.anyObject(HttpSessionBindingListener.class));
-@@ -181,7 +181,7 @@
+             EasyMock.expect(session.getId()).andReturn("id").times(1);
+             session.setAttribute(EasyMock.eq(valve.getClass().getName()),
+@@ -182,7 +182,7 @@
  
      private Request createRequestExpectations(String ip, HttpSession session, boolean isBot, String hostname,
              String contextPath, String userAgent) {
 -        Request request = EasyMock.createMock(Request.class);
 +        Request request = (Request) EasyMock.createMock(Request.class);
          EasyMock.expect(request.getRemoteAddr()).andReturn(ip);
+         EasyMock.expect(request.getRemoteAddr()).andReturn(ip);
          EasyMock.expect(request.getHost()).andReturn(simpleHostWithName(hostname));
-         EasyMock.expect(request.getContext()).andReturn(simpleContextWithName(contextPath));
-@@ -195,7 +195,7 @@
+@@ -198,7 +198,7 @@
      }
  
      private Host simpleHostWithName(String hostname) {
@@ -115,7 +122,7 @@ Forwarded: no
          EasyMock.expect(host.getName()).andReturn(hostname);
          EasyMock.replay(host);
          return host;
-@@ -205,7 +205,7 @@
+@@ -208,7 +208,7 @@
          if (contextPath == null) {
              return null;
          }
@@ -124,23 +131,3 @@ Forwarded: no
          EasyMock.expect(context.getName()).andReturn(contextPath);
          EasyMock.replay(context);
          return context;
---- a/test/org/apache/catalina/valves/TestSSLValve.java
-+++ b/test/org/apache/catalina/valves/TestSSLValve.java
-@@ -36,7 +36,7 @@
-     public static class MockRequest extends Request {
- 
-         public MockRequest() {
--            super(EasyMock.createMock(Connector.class));
-+            super((Connector) EasyMock.createMock(Connector.class));
-             setCoyoteRequest(new org.apache.coyote.Request());
-         }
- 
-@@ -93,7 +93,7 @@
-     private SSLValve valve = new SSLValve();
- 
-     private MockRequest mockRequest = new MockRequest();
--    private Valve mockNext = EasyMock.createMock(Valve.class);
-+    private Valve mockNext = (Valve) EasyMock.createMock(Valve.class);
- 
- 
-     @Before

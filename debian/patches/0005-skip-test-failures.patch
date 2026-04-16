@@ -1,9 +1,11 @@
 Description: Ignore the failing tests
 Author: Emmanuel Bourg <ebourg@apache.org>
 Forwarded: not-needed
---- a/build.xml
-+++ b/build.xml
-@@ -1857,8 +1857,10 @@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:12:37.876187116 +0100
++++ tomcat9/build.xml	2026-02-01 16:12:37.873617893 +0100
+@@ -2067,8 +2067,10 @@
        </filterchain>
      </concat>
  

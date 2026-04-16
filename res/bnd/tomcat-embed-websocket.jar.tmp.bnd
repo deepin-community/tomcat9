@@ -21,11 +21,13 @@ Export-Package: \
     javax.websocket.*;version=1.1,\
     org.apache.tomcat.websocket,\
     org.apache.tomcat.websocket.server
+X-Compile-Source-JDK: ${compile.release}
+X-Compile-Target-JDK: ${compile.release}
 
 -includepackage: \
     org.apache.tomcat.websocket.pojo
 
--includeresource.meta-inf: /META-INF/=../META-INF/tomcat-websocket.jar/
+-includeresource.meta-inf: /META-INF/=${tomcat.output}/manifests/tomcat-websocket.jar/
 
 Provide-Capability: \
     osgi.contract;\

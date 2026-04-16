@@ -3,9 +3,11 @@ Description: Don't look for build.properties in the user home directory.
  a property file there causes a build failure.
 Author: Jakub Adam <jakub.adam@ktknet.cz>
 Forwarded: not-needed
---- a/build.xml
-+++ b/build.xml
-@@ -809,7 +809,6 @@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:12:45.853463016 +0100
++++ tomcat9/build.xml	2026-02-01 16:12:45.851454716 +0100
+@@ -860,7 +860,6 @@
      <!-- Property that determines if manifests need updating -->
      <uptodate property="manifests.uptodate"
          targetfile="${tomcat.manifests}/default.manifest" >

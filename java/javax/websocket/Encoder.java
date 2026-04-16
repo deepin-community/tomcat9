@@ -28,12 +28,12 @@ public interface Encoder {
      *
      * @param endpointConfig The end-point configuration
      */
-    abstract void init(EndpointConfig endpointConfig);
+    void init(EndpointConfig endpointConfig);
 
     /**
      * Destroy the decoder.
      */
-    abstract void destroy();
+    void destroy();
 
     interface Text<T> extends Encoder {
 
@@ -42,8 +42,7 @@ public interface Encoder {
 
     interface TextStream<T> extends Encoder {
 
-        void encode(T object, Writer writer)
-                throws EncodeException, IOException;
+        void encode(T object, Writer writer) throws EncodeException, IOException;
     }
 
     interface Binary<T> extends Encoder {
@@ -53,7 +52,6 @@ public interface Encoder {
 
     interface BinaryStream<T> extends Encoder {
 
-        void encode(T object, OutputStream os)
-                throws EncodeException, IOException;
+        void encode(T object, OutputStream os) throws EncodeException, IOException;
     }
 }

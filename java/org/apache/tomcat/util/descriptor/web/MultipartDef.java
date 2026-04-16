@@ -20,7 +20,7 @@ import java.io.Serializable;
 
 
 /**
- * Representation of a the multipart configuration for a servlet.
+ * Representation of the multipart configuration for a servlet.
  */
 public class MultipartDef implements Serializable {
 
@@ -77,16 +77,10 @@ public class MultipartDef implements Serializable {
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime
-                * result
-                + ((fileSizeThreshold == null) ? 0 : fileSizeThreshold
-                        .hashCode());
-        result = prime * result
-                + ((location == null) ? 0 : location.hashCode());
-        result = prime * result
-                + ((maxFileSize == null) ? 0 : maxFileSize.hashCode());
-        result = prime * result
-                + ((maxRequestSize == null) ? 0 : maxRequestSize.hashCode());
+        result = prime * result + ((fileSizeThreshold == null) ? 0 : fileSizeThreshold.hashCode());
+        result = prime * result + ((location == null) ? 0 : location.hashCode());
+        result = prime * result + ((maxFileSize == null) ? 0 : maxFileSize.hashCode());
+        result = prime * result + ((maxRequestSize == null) ? 0 : maxRequestSize.hashCode());
         return result;
     }
 
@@ -124,13 +118,10 @@ public class MultipartDef implements Serializable {
             return false;
         }
         if (maxRequestSize == null) {
-            if (other.maxRequestSize != null) {
-                return false;
-            }
-        } else if (!maxRequestSize.equals(other.maxRequestSize)) {
-            return false;
+            return other.maxRequestSize == null;
+        } else {
+            return maxRequestSize.equals(other.maxRequestSize);
         }
-        return true;
     }
 
 }

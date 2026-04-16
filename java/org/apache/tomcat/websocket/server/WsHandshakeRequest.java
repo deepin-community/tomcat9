@@ -61,12 +61,9 @@ public class WsHandshakeRequest implements HandshakeRequest {
 
         // ParameterMap
         Map<String,String[]> originalParameters = request.getParameterMap();
-        Map<String,List<String>> newParameters =
-                new HashMap<>(originalParameters.size());
+        Map<String,List<String>> newParameters = new HashMap<>(originalParameters.size());
         for (Entry<String,String[]> entry : originalParameters.entrySet()) {
-            newParameters.put(entry.getKey(),
-                    Collections.unmodifiableList(
-                            Arrays.asList(entry.getValue())));
+            newParameters.put(entry.getKey(), Collections.unmodifiableList(Arrays.asList(entry.getValue())));
         }
         for (Entry<String,String> entry : pathParams.entrySet()) {
             newParameters.put(entry.getKey(), Collections.singletonList(entry.getValue()));
@@ -80,8 +77,7 @@ public class WsHandshakeRequest implements HandshakeRequest {
         while (headerNames.hasMoreElements()) {
             String headerName = headerNames.nextElement();
 
-            newHeaders.put(headerName, Collections.unmodifiableList(
-                    Collections.list(request.getHeaders(headerName))));
+            newHeaders.put(headerName, Collections.unmodifiableList(Collections.list(request.getHeaders(headerName))));
         }
 
         headers = Collections.unmodifiableMap(newHeaders);
@@ -127,12 +123,9 @@ public class WsHandshakeRequest implements HandshakeRequest {
     }
 
     /**
-     * Called when the HandshakeRequest is no longer required. Since an instance
-     * of this class retains a reference to the current HttpServletRequest that
-     * reference needs to be cleared as the HttpServletRequest may be reused.
-     *
-     * There is no reason for instances of this class to be accessed once the
-     * handshake has been completed.
+     * Called when the HandshakeRequest is no longer required. Since an instance of this class retains a reference to
+     * the current HttpServletRequest that reference needs to be cleared as the HttpServletRequest may be reused. There
+     * is no reason for instances of this class to be accessed once the handshake has been completed.
      */
     void finished() {
         request = null;
@@ -160,17 +153,14 @@ public class WsHandshakeRequest implements HandshakeRequest {
             uri.append(scheme);
         } else {
             // Should never happen
-            throw new IllegalArgumentException(
-                    sm.getString("wsHandshakeRequest.unknownScheme", scheme));
+            throw new IllegalArgumentException(sm.getString("wsHandshakeRequest.unknownScheme", scheme));
         }
 
         uri.append("://");
         uri.append(req.getServerName());
 
-        if ((scheme.equals("http") && (port != 80))
-            || (scheme.equals("ws") && (port != 80))
-            || (scheme.equals("wss") && (port != 443))
-            || (scheme.equals("https") && (port != 443))) {
+        if ((scheme.equals("http") && (port != 80)) || (scheme.equals("ws") && (port != 80)) ||
+                (scheme.equals("wss") && (port != 443)) || (scheme.equals("https") && (port != 443))) {
             uri.append(':');
             uri.append(port);
         }
@@ -186,8 +176,7 @@ public class WsHandshakeRequest implements HandshakeRequest {
             return new URI(uri.toString());
         } catch (URISyntaxException e) {
             // Should never happen
-            throw new IllegalArgumentException(
-                    sm.getString("wsHandshakeRequest.invalidUri", uri.toString()), e);
+            throw new IllegalArgumentException(sm.getString("wsHandshakeRequest.invalidUri", uri.toString()), e);
         }
     }
 }

@@ -1,8 +1,10 @@
 Description: Disables the shutdown port (8005) by default
 Author: Emmanuel Bourg <ebourg@apache.org>
 Forwarded: no
---- a/conf/server.xml
-+++ b/conf/server.xml
+Index: tomcat9/conf/server.xml
+===================================================================
+--- tomcat9.orig/conf/server.xml	2026-02-01 16:12:53.706597315 +0100
++++ tomcat9/conf/server.xml	2026-02-01 16:12:53.704218344 +0100
 @@ -19,7 +19,7 @@
       define subcomponents such as "Valves" at this level.
       Documentation at /docs/config/server.html

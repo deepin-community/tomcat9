@@ -13,7 +13,7 @@ if [ -z "$JAVA_HOME" ]; then
     # This function sets the variable JDK_DIRS
     find_jdks()
     {
-        for java_version in 11 10 9 8
+        for java_version in 21 20 19 17 11 8
         do
             for jvmdir in /usr/lib/jvm/java-${java_version}-openjdk-* \
                           /usr/lib/jvm/jdk-${java_version}-oracle-* \

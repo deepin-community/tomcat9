@@ -1,9 +1,11 @@
 From: Debian Java Maintainers <pkg-java-maintainers@lists.alioth.debian.org>
 Date: Mon, 28 Jun 2010 21:32:35 +0200
 Subject: [PATCH] split deploy-webapps target from deploy target
---- a/build.xml
-+++ b/build.xml
-@@ -1386,7 +1386,7 @@
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2026-02-01 16:12:32.372841684 +0100
++++ tomcat9/build.xml	2026-02-01 16:12:32.369894925 +0100
+@@ -1507,7 +1507,7 @@
      </xslt>
    </target>
  
@@ -12,7 +14,7 @@ Subject: [PATCH] split deploy-webapps target from deploy target
            description="Default. Builds a working Tomcat instance">
  
      <copy tofile="${tomcat.build}/bin/commons-daemon.jar" file="${commons-daemon.jar}" />
-@@ -1420,6 +1420,10 @@
+@@ -1541,6 +1541,10 @@
        </fileset>
      </copy>
  

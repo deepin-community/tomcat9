@@ -7,9 +7,8 @@
 0019-add-distribution-to-error-page.patch
 0023-disable-shutdown-by-socket.patch
 0024-systemd-log-formatter.patch
-0025-invalid-configuration-exit-status.patch
 0026-easymock4-compatibility.patch
-0027-java11-compilation.patch
 0021-dont-test-unsupported-ciphers.patch
-no-java17-yet.patch
 exclude-TestJNDIRealmIntegration.patch
+disable-jacoco.patch
+0030-eclipse-jdt-classpath.patch

@@ -23,14 +23,16 @@ Export-Package: \
     org.apache.tomcat.util.codec.binary,\
     org.apache.tomcat.util.collections,\
     org.apache.tomcat.util.compat,\
+    org.apache.tomcat.util.concurrent,\
     org.apache.tomcat.util.file,\
     org.apache.tomcat.util.res,\
     org.apache.tomcat.util.security,\
     org.apache.tomcat.util.threads
+X-Compile-Source-JDK: ${compile.release}
+X-Compile-Target-JDK: ${compile.release}
 
 -includepackage: \
-    org.apache.tomcat.util.json,\
-    org.apache.tomcat.util.threads.res
+    org.apache.tomcat.util.json
 
 -jpms-module-info: \
     ${module.name};\

@@ -1,0 +1,15 @@
+Description: Updates the Eclipse Compiler classpath
+Author: Emmanuel Bourg <ebourg@apache.org>
+Forwarded: no
+Index: tomcat9/build.xml
+===================================================================
+--- tomcat9.orig/build.xml	2025-10-25 17:10:50.710533235 +0200
++++ tomcat9/build.xml	2025-10-25 17:10:50.708287420 +0200
+@@ -231,6 +231,7 @@
+   <path id="compile.classpath">
+     <pathelement location="${bnd.jar}"/>
+     <pathelement location="${jdt.jar}"/>
++    <pathelement location="/usr/share/java/eclipse-jdt-core-compiler-batch.jar"/>
+     <pathelement location="${jaxrpc-lib.jar}"/>
+     <pathelement location="${wsdl4j-lib.jar}"/>
+   </path>

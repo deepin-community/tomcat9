@@ -24,15 +24,13 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.logging.Formatter;
 import java.util.logging.LogManager;
 import java.util.logging.LogRecord;
 
 /**
- * Provides same information as default log format but on a single line to make
- * it easier to grep the logs. The only exception is stacktraces which are
- * always preceded by whitespace to make it simple to skip them.
+ * Provides same information as default log format but on a single line to make it easier to grep the logs. The only
+ * exception is stacktraces which are always preceded by whitespace to make it simple to skip them.
  */
 /*
  * Date processing based on AccessLogValve.
@@ -52,12 +50,12 @@ public class OneLineFormatter extends Formatter {
     /**
      * The size of our global date format cache
      */
-    private static final int globalCacheSize = 30;
+    private static final int GLOBAL_CACHE_SIZE = 30;
 
     /**
      * The size of our thread local date format cache
      */
-    private static final int localCacheSize = 5;
+    private static final int LOCAL_CACHE_SIZE = 5;
 
     /**
      * Thread local date format cache.
@@ -68,8 +66,7 @@ public class OneLineFormatter extends Formatter {
 
 
     public OneLineFormatter() {
-        String timeFormat = LogManager.getLogManager().getProperty(
-                OneLineFormatter.class.getName() + ".timeFormat");
+        String timeFormat = LogManager.getLogManager().getProperty(OneLineFormatter.class.getName() + ".timeFormat");
         if (timeFormat == null) {
             timeFormat = DEFAULT_TIME_FORMAT;
         }
@@ -80,14 +77,13 @@ public class OneLineFormatter extends Formatter {
     /**
      * Specify the time format to use for time stamps in log messages.
      *
-     * @param timeFormat The format to use using the
-     *                   {@link java.text.SimpleDateFormat} syntax
+     * @param timeFormat The format to use using the {@link java.text.SimpleDateFormat} syntax
      */
     public void setTimeFormat(final String timeFormat) {
         final String cachedTimeFormat;
 
         if (timeFormat.endsWith(".SSS")) {
-            cachedTimeFormat = timeFormat.substring(0,  timeFormat.length() - 4);
+            cachedTimeFormat = timeFormat.substring(0, timeFormat.length() - 4);
             millisHandling = MillisHandling.APPEND;
         } else if (timeFormat.contains("SSS")) {
             millisHandling = MillisHandling.REPLACE_SSS;
@@ -103,9 +99,9 @@ public class OneLineFormatter extends Formatter {
             cachedTimeFormat = timeFormat;
         }
 
-        final DateFormatCache globalDateCache =
-                new DateFormatCache(globalCacheSize, cachedTimeFormat, null);
-        localDateCache = ThreadLocal.withInitial(() -> new DateFormatCache(localCacheSize, cachedTimeFormat, globalDateCache));
+        final DateFormatCache globalDateCache = new DateFormatCache(GLOBAL_CACHE_SIZE, cachedTimeFormat, null);
+        localDateCache =
+                ThreadLocal.withInitial(() -> new DateFormatCache(LOCAL_CACHE_SIZE, cachedTimeFormat, globalDateCache));
     }
 
 
@@ -133,13 +129,7 @@ public class OneLineFormatter extends Formatter {
         // Thread
         sb.append(' ');
         sb.append('[');
-        if (Thread.currentThread() instanceof AsyncFileHandler.LoggerThread) {
-            // If using the async handler can't get the thread name from the
-            // current thread.
-            sb.append(getThreadName(record.getThreadID()));
-        } else {
-            sb.append(Thread.currentThread().getName());
-        }
+        sb.append(resolveThreadName(record));
         sb.append(']');
 
         // Source
@@ -150,7 +140,7 @@ public class OneLineFormatter extends Formatter {
 
         // Message
         sb.append(' ');
-        sb.append(formatMessage(record));
+        sb.append(LogUtil.escape(formatMessage(record)));
 
         // New line for next record
         sb.append(System.lineSeparator());
@@ -161,10 +151,21 @@ public class OneLineFormatter extends Formatter {
             PrintWriter pw = new IndentingPrintWriter(sw);
             record.getThrown().printStackTrace(pw);
             pw.close();
-            sb.append(sw.getBuffer());
+            sb.append(LogUtil.escape(sw.toString()));
         }
 
         return sb.toString();
+    }
+
+    protected String resolveThreadName(LogRecord record) {
+        final String threadName = Thread.currentThread().getName();
+        if (threadName != null && threadName.startsWith(AsyncFileHandler.THREAD_PREFIX)) {
+            // If using the async handler can't get the thread name from the
+            // current thread.
+            return getThreadName(record.getThreadID());
+        } else {
+            return threadName;
+        }
     }
 
     protected void addTimestamp(StringBuilder buf, long timestamp) {
@@ -211,15 +212,17 @@ public class OneLineFormatter extends Formatter {
 
 
     /**
-     * LogRecord has threadID but no thread name.
-     * LogRecord uses an int for thread ID but thread IDs are longs.
-     * If the real thread ID > (Integer.MAXVALUE / 2) LogRecord uses it's own
-     * ID in an effort to avoid clashes due to overflow.
+     * LogRecord has threadID but no thread name. LogRecord uses an int for thread ID but thread IDs are longs. If the
+     * real thread ID > (Integer.MAXVALUE / 2) LogRecord uses it's own ID in an effort to avoid clashes due to overflow.
      * <p>
-     * Words fail me to describe what I think of the design decision to use an
-     * int in LogRecord for a long value and the resulting mess that follows.
+     * Words fail me to describe what I think of the design decision to use an int in LogRecord for a long value and the
+     * resulting mess that follows.
+     *
+     * @param logRecordThreadId the thread id
+     *
+     * @return the thread name
      */
-    private static String getThreadName(int logRecordThreadId) {
+    protected static String getThreadName(int logRecordThreadId) {
         Map<Integer,String> cache = threadNameCache.get();
         String result = cache.get(Integer.valueOf(logRecordThreadId));
 
@@ -238,8 +241,7 @@ public class OneLineFormatter extends Formatter {
                     }
                 }
             }
-            ThreadInfo threadInfo =
-                    threadMxBean.getThreadInfo(logRecordThreadId);
+            ThreadInfo threadInfo = threadMxBean.getThreadInfo(logRecordThreadId);
             if (threadInfo == null) {
                 return Long.toString(logRecordThreadId);
             }
@@ -252,30 +254,34 @@ public class OneLineFormatter extends Formatter {
     }
 
 
+    /*
+     * This is an LRU cache.
+     */
     private static class ThreadNameCache extends LinkedHashMap<Integer,String> {
 
         private static final long serialVersionUID = 1L;
 
         private final int cacheSize;
 
-        public ThreadNameCache(int cacheSize) {
+        ThreadNameCache(int cacheSize) {
+            super(cacheSize, 0.75f, true);
             this.cacheSize = cacheSize;
         }
 
         @Override
-        protected boolean removeEldestEntry(Entry<Integer, String> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Integer,String> eldest) {
             return (size() > cacheSize);
         }
     }
 
 
     /*
-     * Minimal implementation to indent the printing of stack traces. This
-     * implementation depends on Throwable using WrappedPrintWriter.
+     * Minimal implementation to indent the printing of stack traces. This implementation depends on Throwable using
+     * WrappedPrintWriter.
      */
     private static class IndentingPrintWriter extends PrintWriter {
 
-        public IndentingPrintWriter(Writer out) {
+        IndentingPrintWriter(Writer out) {
             super(out);
         }
 
@@ -287,7 +293,7 @@ public class OneLineFormatter extends Formatter {
     }
 
 
-    private static enum MillisHandling {
+    private enum MillisHandling {
         NONE,
         APPEND,
         REPLACE_S,

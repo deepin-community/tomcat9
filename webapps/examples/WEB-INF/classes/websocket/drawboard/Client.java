@@ -17,7 +17,8 @@
 package websocket.drawboard;
 
 import java.io.IOException;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import javax.websocket.CloseReason;
 import javax.websocket.CloseReason.CloseCodes;
@@ -43,8 +44,7 @@ public class Client {
      * Contains the messages which are buffered until the previous
      * send operation has finished.
      */
-    private final LinkedList<AbstractWebsocketMessage> messagesToSend =
-            new LinkedList<>();
+    private final Deque<AbstractWebsocketMessage> messagesToSend = new ArrayDeque<>();
     /**
      * If this client is currently sending a messages asynchronously.
      */
@@ -118,7 +118,7 @@ public class Client {
                             // Ideally, there should be some method that cancels the connection
                             // immediately...
                             session.close(cr);
-                        } catch (IOException e) {
+                        } catch (IOException ignore) {
                             // Ignore
                         }
 
@@ -165,7 +165,8 @@ public class Client {
 
     /**
      * Internally sends the messages asynchronously.
-     * @param msg
+     *
+     * @param msg Message to send
      */
     private void internalSendMessageAsync(AbstractWebsocketMessage msg) {
         try {
@@ -207,7 +208,7 @@ public class Client {
                 // immediately...
                 try {
                     session.close();
-                } catch (IOException ex) {
+                } catch (IOException ignore) {
                     // Ignore
                 }
             }
